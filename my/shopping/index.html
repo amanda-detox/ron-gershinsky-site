@@ -201,6 +201,10 @@
   .cp-list li.cp-opts, .cp-oi { flex-shrink: 0; }
   .cp-oi { min-height: 38px; font-size: 15px; }
   .cp-list li.cp-opts { flex: none !important; height: auto !important; } #cat-new { flex: none; } #done-wrap .donehead h2 { color: var(--accent); font-weight: 800; }
+  /* Many lists: the names scroll inside the menu, and ＋ רשימה חדשה stays fully on screen. */
+  #lst-panel { overflow: hidden; }
+  #lst-panel .cp-head, #lst-panel .cp-new { flex: none; }
+  #lst-panel .cp-list { flex: 1 1 auto; min-height: 0; }
   .cp-head { min-height: 36px; } .cp-new { min-height: 42px; font-size: 15.5px; }
   /* print: screen-only. Uses the same tokens as the other list buttons. */
   .printrow { display: flex; justify-content: flex-start; margin: 2px 0 0; }
@@ -457,13 +461,13 @@ window.RGMY_STRINGS = {
         history: "History", historyEmpty: "No saved changes yet.", historyBack: "Close", historyDownload: "Download", historyRestore: "Bring back", deletedHead: "Recently deleted" }
 };
 </script>
-<script src="version.js?v=4"></script>
+<script src="version.js?v=5"></script>
 <script src="rg-sync-status.js?v=1"></script>
 <script src="../../shared/rg-account.js"></script>
 <script src="../common.js"></script>
 <script src="lists.js?v=3"></script>
 <script src="restore.js?v=1"></script>
-<script src="app.js?v=53"></script>
+<script src="app.js?v=54"></script>
 <script src="../../shared/rg-topbar.js?v=5" data-nohome="1" data-slot=".topbar"></script>
 
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(function(){});}</script>

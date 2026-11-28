@@ -194,12 +194,19 @@
     return null;
   }
   function writeGrp(cid, gid, patch) {
-    var r = grpRec(cid, gid), y = {}, k, at = now(), lists = listsFor(cid), i, cur = null;
+    /* An old category is drawn as a list from its category record. A grp row with the same id is ignored, so a rename has to write the category. */
+    if (patch && typeof patch.name === "string" && patch.name && cid === (LISTS && LISTS.HOME) && catOf(gid) && !isRealId(gid)) {
+      upCat(gid, { name: patch.name });
+      return;
+    }
+    var r = grpRec(cid, gid), y = {}, k, at = now(), lists = listsFor(cid), i, cur = null, taken;
     for (i = 0; i < lists.length; i++) if (lists[i].id === gid) cur = lists[i];
     if (r) { for (k in r) y[k] = r[k]; }
     else y = { id: "g:" + gid, type: "grp", cat: cid, grp: gid, name: cur ? cur.name : t("listDefault"), pos: cur ? cur.pos : 0, created: at };
     for (k in patch) { if (patch[k] == null || patch[k] === "") delete y[k]; else y[k] = patch[k]; }
     y.id = r ? r.id : "g:" + gid; y.type = "grp"; y.cat = cid; y.grp = gid; y.at = at;
+    taken = !r && catsMap[y.id] && catsMap[y.id].type === "grp" && catsMap[y.id].cat !== cid;
+    if (taken) y.id = "g:" + gid + ":" + cid;
     putCat(y);
   }
   function addGrp(cid, name) {
@@ -225,6 +232,79 @@
     writeGrp(cid, gid, { gone: 1 });
     if (grpTab === gid) grpTab = "";
     return true;
+  }
+  function catRec(gid) { var r = catsMap["c:" + gid]; return r && !r.deleted && r.type === "cat" ? r : null; }
+  function isBuiltinId(gid) { var i; for (i = 0; i < BUILTIN.length; i++) if (BUILTIN[i].cat === gid) return true; return false; }
+  function grpAny(gid) {
+    var k, r, want = "g:" + gid;
+    for (k in catsMap) {
+      r = catsMap[k];
+      if (r && !r.deleted && r.type === "grp" && !r.gone && (r.grp === gid || r.id === want)) return r;
+    }
+    return null;
+  }
+  function placeGrp(cid, gid, name, pos) {
+    var r = grpAny(gid), y = {}, k, at = now();
+    if (r) { for (k in r) y[k] = r[k]; }
+    else y = { id: "g:" + gid, type: "grp", grp: gid, created: at };
+    delete y.gone;
+    y.id = r ? r.id : "g:" + gid; y.type = "grp"; y.cat = cid; y.grp = gid; y.name = name; y.pos = pos; y.at = at;
+    putCat(y);
+  }
+  function hideGrp(gid) {
+    var r = grpAny(gid), y = {}, k;
+    if (!r) return;
+    for (k in r) y[k] = r[k];
+    y.gone = 1; y.at = now(); putCat(y);
+  }
+  /* Move one list, same id, items included, into another category. Old categories live on their category record; other lists live on a grp row. */
+  function moveListTo(fromCid, gid, toCid) {
+    var lists, cur = null, i, k, x, v, ids = [], dest, pos, home, asLegacy;
+    if (!LISTS || !fromCid || !toCid || fromCid === toCid) return false;
+    if (!viewCatById(fromCid) || !viewCatById(toCid)) return false;
+    lists = listsFor(fromCid);
+    for (i = 0; i < lists.length; i++) if (lists[i].id === gid) cur = lists[i];
+    if (!cur) return false;
+    for (k in items) {
+      x = items[k];
+      if (!x || x.deleted || x.type === "cat" || x.type === "grp" || x.type === "meta") continue;
+      v = itemView(x);
+      if (v.cat === fromCid && v.list === gid) ids.push(x.id);
+    }
+    dest = listsFor(toCid);
+    pos = dest.reduce(function (m, g) { return Math.max(m, typeof g.pos === "number" ? g.pos : 0); }, -1) + 1;
+    home = toCid === LISTS.HOME;
+    asLegacy = !!(catRec(gid) || isBuiltinId(gid));
+    if (home && asLegacy) {
+      upCat(gid, { name: cur.name, gone: null, pos: pos });
+      hideGrp(gid);
+      ids.forEach(function (id) { upd(id, { list: gid === "main" ? null : gid, grp: null }); });
+    } else if (home) {
+      placeGrp(LISTS.HOME, gid, cur.name, pos);
+      ids.forEach(function (id) { upd(id, { list: null, grp: gid }); });
+    } else {
+      placeGrp(toCid, gid, cur.name, pos);
+      if (fromCid === LISTS.HOME && asLegacy) upCat(gid, { gone: 1 });
+      ids.forEach(function (id) { upd(id, { list: toCid, grp: gid }); });
+    }
+    tab = toCid; lsSet("rg-my-shopping-tab", toCid); grpTab = gid; lstOpen = false; lstOpt = null;
+    changed();
+    toast(t("movedTo").replace("{x}", vName(viewCatById(toCid))));
+    return true;
+  }
+  function moveListMenu(cid, gid) {
+    var cur = null, lists = listsFor(cid), i, others, html;
+    for (i = 0; i < lists.length; i++) if (lists[i].id === gid) cur = lists[i];
+    if (!cur) return;
+    others = viewCats().filter(function (c) { return c.cat !== cid; });
+    html = '<h3>' + esc(t("moveTo")) + '</h3><p class="mnote">' + esc(cur.name) + "</p>";
+    if (others.length) html += '<div class="mlist">' + others.map(function (c) { return '<button type="button" class="mi" data-s="to:' + esc(c.cat) + '"><span class="mn">' + esc(vName(c)) + "</span></button>"; }).join("") + "</div>";
+    else html += '<p class="mnote">' + esc(t("noOther")) + "</p>";
+    html += '<div class="mrow"><button type="button" class="mi" data-s="x">' + esc(t("cancel")) + "</button></div>";
+    sheet(html, function (a) {
+      if (a === "x") { closeSheet(); return; }
+      if (a.indexOf("to:") === 0) { closeSheet(); moveListTo(cid, gid, a.slice(3)); }
+    });
   }
 
   /* ---------- safety net ---------- */
@@ -1071,6 +1151,27 @@
   }
 
   var lstOpen = false, lstOpt = null, lstMove = false, lstShut = 0;
+  /* Keep ＋ רשימה חדשה on screen: the names scroll, the button stays above the bottom of the visible page. */
+  function fitListPanel() {
+    var panel = $("lst-panel"), list = $("lst-list"), btn = $("lst-new");
+    if (!panel) return;
+    if (panel.hidden || !list) {
+      panel.style.maxHeight = "";
+      if (list) list.style.removeProperty("max-height");
+      return;
+    }
+    var vv = window.visualViewport, bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    var room = Math.floor(bottom - panel.getBoundingClientRect().top - 8);
+    if (room < 96) room = 96;
+    panel.style.maxHeight = room + "px";
+    var head = panel.querySelector(".cp-head"), cs = window.getComputedStyle(panel);
+    var pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    var border = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+    var gap = parseFloat(cs.rowGap || cs.gap); if (!gap) gap = 6;
+    var listMax = room - pad - border - (head ? head.offsetHeight : 0) - (btn ? btn.offsetHeight : 0) - gap * 2 - 2;
+    if (listMax < 64) listMax = 64;
+    list.style.setProperty("max-height", Math.floor(listMax) + "px", "important");
+  }
   function renderLists() {
     var cid = curTab(), g = curGrp(), lists = listsFor(cid), cur = null, i, btn = $("lst-btn"), panel = $("lst-panel");
     for (i = 0; i < lists.length; i++) if (lists[i].id === g) cur = lists[i];
@@ -1082,7 +1183,7 @@
     var bk = $("lst-back");
     if (lstOpen && uid && !bk) { bk = document.createElement("div"); bk.id = "lst-back"; bk.className = "cp-back"; document.body.appendChild(bk); bk.addEventListener("pointerdown", function (e) { e.preventDefault(); lstShut = Date.now(); closeLists(); }); }
     else if ((!lstOpen || !uid) && bk) bk.parentNode.removeChild(bk);
-    if (!lstOpen || !uid || !$("lst-list")) return;
+    if (!lstOpen || !uid || !$("lst-list")) { fitListPanel(); return; }
     if ($("lp-title")) $("lp-title").textContent = lstMove ? t("moveNote") : t("pickList");
     if ($("lst-new")) $("lst-new").textContent = lstMove ? t("editDone") : t("newList");
     var list = $("lst-list"), st = list.scrollTop;
@@ -1095,9 +1196,10 @@
       var open = lstOpt === cc.id;
       return '<li data-grp="' + id + '"' + (on ? ' class="cur"' : "") + '><button type="button" class="cp-pick" data-lpick="' + id + '" aria-current="' + on + '"><span class="nm">' + nm + "</span>" + (on ? '<span class="ck" aria-hidden="true">✓</span>' : "") + "</button>" +
         '<button type="button" class="cp-more' + (open ? " on" : "") + '" data-lopt="' + id + '" aria-expanded="' + open + '" aria-label="' + esc(t("optMenu") + ": " + cc.name) + '">⋮</button></li>' +
-        (open ? '<li class="cp-opts"><button type="button" class="cp-oi" data-lmov="' + id + '"><span aria-hidden="true">↕</span>' + esc(t("optMove")) + '</button><button type="button" class="cp-oi" data-lren="' + id + '"><span aria-hidden="true">✏️</span>' + esc(t("optRename")) + '</button><button type="button" class="cp-oi" data-ldel="' + id + '"><span aria-hidden="true">🗑</span>' + esc(t("optDelete")) + "</button></li>" : "");
+        (open ? '<li class="cp-opts"><button type="button" class="cp-oi" data-lmov="' + id + '"><span aria-hidden="true">↕</span>' + esc(t("optMove")) + '</button><button type="button" class="cp-oi" data-lren="' + id + '"><span aria-hidden="true">✏️</span>' + esc(t("optRename")) + '</button><button type="button" class="cp-oi" data-lcat="' + id + '"><span aria-hidden="true">↪</span>' + esc(t("moveTo")) + '</button><button type="button" class="cp-oi" data-ldel="' + id + '"><span aria-hidden="true">🗑</span>' + esc(t("optDelete")) + "</button></li>" : "");
     }).join("");
     list.scrollTop = st;
+    fitListPanel();
   }
   function openLists() { lstOpen = true; lstMove = false; lstOpt = null; render(); }
   function closeLists() { if (drag) return; lstOpen = false; lstMove = false; lstOpt = null; render(); }
@@ -1110,7 +1212,7 @@
     });
     list.addEventListener("click", function (e) {
       if (noClick) { noClick = false; e.preventDefault(); return; }
-      var b = e.target.closest("[data-lpick],[data-lopt],[data-lmov],[data-lren],[data-ldel],[data-lup],[data-ldn]"); if (!b) return;
+      var b = e.target.closest("[data-lpick],[data-lopt],[data-lmov],[data-lren],[data-lcat],[data-ldel],[data-lup],[data-ldn]"); if (!b) return;
       var cid = curTab();
       if (b.hasAttribute("data-lopt")) { var oc = b.getAttribute("data-lopt"); lstOpt = lstOpt === oc ? null : oc; render(); return; }
       if (b.hasAttribute("data-lmov")) { lstOpt = null; lstMove = true; render(); return; }
@@ -1127,12 +1229,15 @@
         nameSheet(t("renameList"), cur ? cur.name : "", false, function (v) { if (cur && v !== cur.name) { writeGrp(cid, gid, { name: v }); changed(); } }, "listPh");
         return;
       }
+      if (b.hasAttribute("data-lcat")) { moveListMenu(cid, b.getAttribute("data-lcat")); return; }
       if (b.hasAttribute("data-ldel")) { lstOpt = null; if (delGrp(cid, b.getAttribute("data-ldel"))) changed(); }
     });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && lstOpen && !$("sheet")) closeLists(); });
     sortable({ list: list, scroller: list, hold: 300, edge: 44, rowSel: "li", idAttr: "data-grp",
       canStart: function (e) { return lstMove && !e.target.closest("button"); },
       onDrop: function (ids) { setGrpOrder(curTab(), ids); changed(); } });
+    window.addEventListener("resize", fitListPanel);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", fitListPanel);
   }
   function closeAppMenu() { var m = $("appmenu"), b = $("menu-btn"); if (m) m.hidden = true; if (b) b.setAttribute("aria-expanded", "false"); }
   function openAppMenu() { var m = $("appmenu"), b = $("menu-btn"); if (!m) return; closeCats(); closeLists(); m.hidden = false; if (b) b.setAttribute("aria-expanded", "true"); }
