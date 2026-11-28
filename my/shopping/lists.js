@@ -59,6 +59,15 @@
     }
     return own(map).map(function (k) { return map[k]; }).sort(byPos);
   }
+  function defaultGone(catsMap, catId) {
+    var id = defaultId(catId), keys = own(catsMap), i, r;
+    for (i = 0; i < keys.length; i++) {
+      r = catsMap[keys[i]];
+      if (!r || r.deleted || !r.gone || r.type !== "grp" || r.cat !== catId || r.grp !== id) continue;
+      return true;
+    }
+    return false;
+  }
   function grpLists(catsMap, catId) {
     var out = [], seen = {}, keys, i, r;
     keys = own(catsMap);
@@ -108,7 +117,8 @@
       return legacy.concat(extra);
     }
     out = grpLists(catsMap, catId);
-    if (!out.length) out.push({ id: defaultId(catId), name: fallbackName, pos: -1, created: 0, legacy: false, virtual: true });
+    /* A deleted default list stays deleted. A new category with no tombstone still starts with רשימה 1. */
+    if (!out.length && !defaultGone(catsMap, catId)) out.push({ id: defaultId(catId), name: fallbackName, pos: -1, created: 0, legacy: false, virtual: true });
     return out.sort(byPos);
   }
   function categories(catsMap, homeName) {
