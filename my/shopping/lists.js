@@ -114,7 +114,11 @@
       });
       legacy.sort(byPos);
       extra.sort(byPos);
-      return legacy.concat(extra);
+      var all = legacy.concat(extra);
+      /* Until the user reorders, old lists keep their saved grouping. After a reorder, positions are one sequence. */
+      var mark = catsMap["h:shop"];
+      if (mark && !mark.deleted && mark.listord) return all.sort(byPos);
+      return all;
     }
     out = grpLists(catsMap, catId);
     /* A deleted default list stays deleted. A new category with no tombstone still starts with רשימה 1. */

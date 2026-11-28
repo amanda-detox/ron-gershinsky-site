@@ -215,11 +215,47 @@
     putCat({ id: "g:" + id, type: "grp", cat: cid, grp: id, name: name, pos: pos, created: at, at: at });
     return id;
   }
+  function findShownGrp(cid, gid) {
+    var k, r, fallback = null;
+    for (k in catsMap) {
+      r = catsMap[k];
+      if (!r || r.deleted || r.gone || r.type !== "grp") continue;
+      if (r.grp !== gid && r.id !== "g:" + gid && k !== "g:" + gid) continue;
+      if (!cid || r.cat === cid) return { key: k, rec: r };
+      if (!fallback) fallback = { key: k, rec: r };
+    }
+    return fallback;
+  }
+  function markListOrder() {
+    var r = catsMap["h:shop"], y = {}, k;
+    if (r && !r.deleted) { for (k in r) y[k] = r[k]; }
+    else y = { id: "h:shop", type: "meta" };
+    if (y.listord) return;
+    y.listord = 1;
+    y.at = now();
+    putCat(y);
+  }
+  function setListPos(cid, gid, n) {
+    var home = !!(LISTS && cid === LISTS.HOME);
+    var legacy = home && !isRealId(gid) && (catOf(gid) || isBuiltinId(gid) || catRec(gid));
+    var found, y, f;
+    if (legacy) {
+      if (!catOf(gid) || catOf(gid).pos !== n) upCat(gid, { pos: n });
+      return;
+    }
+    found = findShownGrp(cid, gid);
+    if (!found) { writeGrp(cid, gid, { pos: n }); return; }
+    if (found.rec.pos === n) return;
+    y = {};
+    for (f in found.rec) y[f] = found.rec[f];
+    y.pos = n;
+    y.at = now();
+    if (!y.id) y.id = found.key;
+    putCatKey(found.key, y);
+  }
   function setGrpOrder(cid, ids) {
-    ids.forEach(function (gid, n) {
-      if (cid === (LISTS && LISTS.HOME) && catOf(gid) && !isRealId(gid)) { if (catOf(gid).pos !== n) upCat(gid, { pos: n }); return; }
-      var r = grpRec(cid, gid); if (!r || r.pos !== n) writeGrp(cid, gid, { pos: n });
-    });
+    ids.forEach(function (gid, n) { setListPos(cid, gid, n); });
+    if (LISTS && cid === LISTS.HOME) markListOrder();
   }
   function putCatKey(key, r) {
     var c = {}, k;
