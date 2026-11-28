@@ -221,15 +221,69 @@
       var r = grpRec(cid, gid); if (!r || r.pos !== n) writeGrp(cid, gid, { pos: n });
     });
   }
+  function putCatKey(key, r) {
+    var c = {}, k;
+    for (k in catsMap) c[k] = catsMap[k];
+    c[key] = r;
+    catsMap = c;
+  }
+  function hideListRows(gid) {
+    var k, r, found = [], i, y, f;
+    for (k in catsMap) {
+      r = catsMap[k];
+      if (!r || r.deleted || r.gone || r.type !== "grp") continue;
+      if (r.grp !== gid && r.id !== "g:" + gid && k !== "g:" + gid) continue;
+      found.push({ key: k, rec: r });
+    }
+    for (i = 0; i < found.length; i++) {
+      y = {};
+      for (f in found[i].rec) y[f] = found[i].rec[f];
+      y.gone = 1;
+      y.at = now();
+      if (!y.id) y.id = found[i].key;
+      putCatKey(found[i].key, y);
+    }
+    return found.length;
+  }
+  function hideCatRows(gid) {
+    var k, r, found = [], i, y, f;
+    for (k in catsMap) {
+      r = catsMap[k];
+      if (!r || r.deleted || r.gone || r.type !== "cat") continue;
+      if (r.cat !== gid && r.id !== "c:" + gid && k !== "c:" + gid) continue;
+      found.push({ key: k, rec: r });
+    }
+    for (i = 0; i < found.length; i++) {
+      y = {};
+      for (f in found[i].rec) y[f] = found[i].rec[f];
+      y.gone = 1;
+      y.at = now();
+      if (!y.id) y.id = found[i].key;
+      putCatKey(found[i].key, y);
+    }
+    return found.length;
+  }
   function delGrp(cid, gid) {
-    var lists = listsFor(cid), i, name = gid, legacy = cid === (LISTS && LISTS.HOME) && catOf(gid) && !isRealId(gid);
+    var lists = listsFor(cid), i, name = gid, k, x, v, ids = [], onHome;
     if (lists.length <= 1) { window.alert(t("lastList")); return false; }
     for (i = 0; i < lists.length; i++) if (lists[i].id === gid) name = lists[i].name;
     if (!window.confirm(t("confirmDelList").replace("{x}", name))) return false;
     bulkOk = Date.now() + 60000;
-    if (legacy) { delCat(gid); if (grpTab === gid) grpTab = ""; return true; }
-    for (var k in items) { var x = items[k]; if (x && !x.deleted && itemGrp(x) === gid) del(x.id); }
-    writeGrp(cid, gid, { gone: 1 });
+    for (k in items) {
+      x = items[k];
+      if (!x || x.deleted || x.type === "cat" || x.type === "grp" || x.type === "meta") continue;
+      v = itemView(x);
+      if (v.cat === cid && v.list === gid) ids.push(x.id);
+    }
+    ids.forEach(function (id) { del(id); });
+    /* The row on screen can be an old category, a group, or both (a rename used to write a second row). Hide every one. A missing row gets a gone tombstone so a default list is not created again and a cloud merge cannot put the list back. */
+    onHome = !!(LISTS && cid === LISTS.HOME);
+    if (onHome && (catOf(gid) || isBuiltinId(gid) || catRec(gid))) {
+      if (!hideCatRows(gid)) upCat(gid, { gone: 1 });
+    }
+    if (!hideListRows(gid) && !catRec(gid)) {
+      putCat({ id: "g:" + gid, type: "grp", cat: cid, grp: gid, name: name, gone: 1, pos: 0, created: now(), at: now() });
+    }
     if (grpTab === gid) grpTab = "";
     return true;
   }
@@ -726,7 +780,7 @@
     var hint = $("cathint"); hint.textContent = t("catHint"); hint.hidden = !uid || !!lsGet("rg-my-shopping-hint2");
     var ph = c.ph || "ph", ai = $("add-input");
     ai.setAttribute("data-i18n-ph", ph); ai.setAttribute("data-i18n-label", ph); ai.placeholder = t(ph); ai.setAttribute("aria-label", t(ph));
-    $("empty-p").textContent = c.empty ? t(c.empty) : t("emptyCat");
+    $("empty-p").textContent = listsFor(cur).length ? t("emptyList") : t("emptyCat");
     $("suggest").hidden = cur !== "main";
     act.sort(function (a, b) { return (ordOf(a) - ordOf(b)) || ((a.created || 0) - (b.created || 0)); }); // Ron's priority order (☰ drag), new items at the top
     var chkM = openIsChk();

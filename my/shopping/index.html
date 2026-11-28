@@ -98,8 +98,8 @@
     .addform { grid-template-columns: 96px minmax(0, 1fr); }
     .addform #add-input { grid-column: 1 / -1; }
   }
-  .sum { box-sizing: border-box; width: 100%; max-width: 100%; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; align-items: stretch; gap: 6px; font-size: calc(13px * 1.4); font-weight: 800; line-height: 1.35; color: #5B8DEF; white-space: normal; overflow: visible; }
-  .sum > span { display: block; width: 100%; min-width: 0; overflow: visible; text-overflow: clip; text-align: start; white-space: nowrap; color: #5B8DEF; font-weight: 800; }
+  .sum { box-sizing: border-box; width: 100%; max-width: 100%; margin: 14px 0 4px; padding: 0; display: flex; flex-direction: column; align-items: stretch; gap: 6px; font-size: calc(13px * 1.4); font-weight: 800; line-height: 1.35; color: #5B8DEF; white-space: normal; overflow: visible; }
+  .sum > span { display: block; width: 100%; min-width: 0; overflow: visible; text-overflow: clip; text-align: center; white-space: nowrap; color: #5B8DEF; font-weight: 800; }
   .sum .sl { color: #5B8DEF; font-weight: 800; }
   .sum .sp { color: #f5c542; font-weight: 900; unicode-bidi: isolate; direction: ltr; display: inline-block; }
   html[data-theme="light"] .sum,
@@ -413,7 +413,7 @@ window.RGMY_STRINGS = {
         tabMain: "קניות", tabTea: "תה", phTea: "איזה תה צריך לקנות?", emptyTea: "עוד אין תה ברשימה. כתוב למעלה איזה תה צריך לקנות.",
         empty: "הרשימה ריקה.", suggest: "הוסף פריטים מוצעים",  bought: "נבחר", check: "סמן כנבחר", uncheck: "החזר לרשימה",
         edit: "עריכה", del: "מחק", statusHide: "הסתרת מצב השמירה", statusShow: "הצגת מצב השמירה", statusPeek: "שים לב", synced: "✓ מסונכרן", saving: "שומר…", offline: "⚠ אין חיבור – השינויים נשמרו במכשיר ויסונכרנו כשתחזור לרשת", blocked: "השמירה נעצרה: נראית מחיקה גדולה מול העותק בענן. מה שנמצא במכשיר נשאר כאן, והענן לא נדרס.", syncErrorAuth: "הענן דחה את ההתחברות. הרשימה נשארה במכשיר.", syncErrorDenied: "אין הרשאה לשמור בענן. הרשימה נשארה במכשיר.", syncErrorPaused: "השרת מושהה כרגע. הרשימה נשארה במכשיר.", syncErrorServer: "השמירה לענן נכשלה. הרשימה נשארה במכשיר.", syncErrorTimeout: "השמירה לענן לא הסתיימה בזמן, אחרי כמה ניסיונות. הרשימה נשארה במכשיר.", items: "פריטים",
-        homeCat: "קניות", emptyCat: "הקטגוריה ריקה. כתוב למעלה מה צריך לקנות.",
+        homeCat: "קניות", emptyCat: "הקטגוריה ריקה. כתוב למעלה מה צריך לקנות.", emptyList: "הרשימה ריקה. כתוב למעלה מה צריך לקנות.",
         catAdd: "קטגוריה חדשה", catPh: "שם הקטגוריה", create: "יצירה", save: "שמור", cancel: "ביטול",
         rename: "✏️ שינוי שם", renameTitle: "שינוי שם הקטגוריה", delCat: "🗑 מחיקת הקטגוריה",
         confirmDelCat: "למחוק את הקטגוריה „{x}” וכל מה שבתוכה?", lastCat: "צריכה להישאר לפחות קטגוריה אחת.",
@@ -438,7 +438,7 @@ window.RGMY_STRINGS = {
         tabMain: "Shopping", tabTea: "Tea", phTea: "Which tea to buy?", emptyTea: "No tea on the list yet. Write above which tea you need to buy.",
         empty: "The list is empty.", suggest: "Add suggested items",  bought: "Selected", check: "Mark as selected", uncheck: "Back to the list",
         edit: "Edit", del: "Delete", statusHide: "Hide save status", statusShow: "Show save status", statusPeek: "Note", synced: "✓ Synced", saving: "Saving…", offline: "⚠ Offline – changes are saved on this device and will sync when you're back online", blocked: "Saving stopped: this looks like a large deletion compared with the cloud copy. What is on this device stays here, and the cloud copy was not replaced.", syncErrorAuth: "The cloud rejected the sign-in. The list stayed on this device.", syncErrorDenied: "This account is not allowed to save to the cloud. The list stayed on this device.", syncErrorPaused: "The server is paused right now. The list stayed on this device.", syncErrorServer: "Saving to the cloud failed. The list stayed on this device.", syncErrorTimeout: "Saving to the cloud did not finish in time, after several tries. The list stayed on this device.", items: "items",
-        homeCat: "Shopping", emptyCat: "This category is empty. Write above what you need to buy.",
+        homeCat: "Shopping", emptyCat: "This category is empty. Write above what you need to buy.", emptyList: "The list is empty. Write above what you need to buy.",
         catAdd: "New category", catPh: "Category name", create: "Create", save: "Save", cancel: "Cancel",
         rename: "✏️ Rename", renameTitle: "Rename category", delCat: "🗑 Delete category",
         confirmDelCat: "Delete the category “{x}” and everything in it?", lastCat: "At least one category has to stay.",
@@ -461,13 +461,13 @@ window.RGMY_STRINGS = {
         history: "History", historyEmpty: "No saved changes yet.", historyBack: "Close", historyDownload: "Download", historyRestore: "Bring back", deletedHead: "Recently deleted" }
 };
 </script>
-<script src="version.js?v=5"></script>
+<script src="version.js?v=6"></script>
 <script src="rg-sync-status.js?v=1"></script>
 <script src="../../shared/rg-account.js"></script>
 <script src="../common.js"></script>
-<script src="lists.js?v=3"></script>
+<script src="lists.js?v=4"></script>
 <script src="restore.js?v=1"></script>
-<script src="app.js?v=54"></script>
+<script src="app.js?v=55"></script>
 <script src="../../shared/rg-topbar.js?v=5" data-nohome="1" data-slot=".topbar"></script>
 
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(function(){});}</script>

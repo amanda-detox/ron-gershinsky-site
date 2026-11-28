@@ -49,6 +49,8 @@ assert(datedLists.length === 1 && datedLists[0].id === "a1" && datedLists[0].nam
 assert(L.categories(dated, "קניות")[0].name === "קניות" && L.categories(dated, "קניות").length === 1, "the category side of that screen is קניות");
 var fresh = L.listsFor({ "c:new": { id: "c:new", type: "cat", cat: "new", name: "מתנות", real: 1, pos: 1, at: 5 } }, "new", builtins, "רשימה 1");
 assert(fresh.length === 1 && fresh[0].virtual && fresh[0].name === "רשימה 1", "a new category starts with רשימה 1, not a copy of its name");
+var removedDefault = L.listsFor({ "g:d:new": { id: "g:d:new", type: "grp", cat: "new", grp: "d:new", name: "רשימה 1", gone: 1, at: 6 } }, "new", builtins, "רשימה 1");
+assert(removedDefault.length === 0, "a deleted default list is not created again");
 assert(L.categories({ "c:new": { id: "c:new", type: "cat", cat: "new", name: "מתנות", real: 1, pos: 1, at: 5 } }, "קניות").some(function (c) { return c.id === "new" && c.name === "מתנות"; }), "a real:1 category stays a category");
 assert(L.fmtSum(4.9) === "4.90 \u20aa" && L.fmtSum(12) === "12.00 \u20aa" && L.fmtSum(1600) === "1600.00 \u20aa" && L.fmtSum(4.9).indexOf(".") > 0, "sums keep a decimal point before the shekel sign");
 assert(L.viewOf({ id: "z", text: "זר", grp: "missing" }, cats, builtins, "רשימה 1").list === "main", "an unknown grp still shows once, on the old category list");
