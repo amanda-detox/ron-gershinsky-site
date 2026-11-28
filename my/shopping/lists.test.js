@@ -40,6 +40,13 @@ var catsView = L.categories(cats, "קניות");
 assert(catsView.length === 1 && catsView[0].id === L.HOME && catsView[0].name === "קניות", "old categories collapse into one category named קניות");
 var named = L.listsFor(cats, L.HOME, builtins, "רשימה 1");
 assert(named.map(function (l) { return l.name; }).join(",") === "קניות,תה,בוקר", "list names stay the old category names, in order, plus a saved extra list");
+var mixed = {
+  "c:main": { id: "c:main", type: "cat", cat: "main", name: "קניות", pos: 1, at: 1 },
+  "c:tea": { id: "c:tea", type: "cat", cat: "tea", name: "תה", pos: 2, at: 2 },
+  "g:x": { id: "g:x", type: "grp", cat: "shop", grp: "x", name: "אידיאל", pos: 0, at: 3 },
+  "h:shop": { id: "h:shop", type: "meta", listord: 1, at: 4 }
+};
+assert(L.listsFor(mixed, L.HOME, builtins, "רשימה 1").map(function (l) { return l.name; }).join(",") === "אידיאל,קניות,תה", "a saved reorder is one sequence, including a list that used to sit after the old categories");
 assert(named.every(function (l) { return l.name !== "קניות" || l.id === "main"; }), "the home category does not grow a second list that copies its name");
 var dated = {
   "c:a1": { id: "c:a1", type: "cat", cat: "a1", name: "11.26", pos: 3, at: 4 }
