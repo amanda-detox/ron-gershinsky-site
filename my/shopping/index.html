@@ -340,6 +340,7 @@
         <button type="button" role="menuitem" id="menu-search" data-menu="search"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L20.5 20.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="searchPh">חיפוש</span></button>
         <button type="button" role="menuitem" id="menu-notes" data-menu="notes" aria-pressed="false"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3.5h7.2L19 8.2V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20V5A1.5 1.5 0 0 1 7.5 3.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3.5V8.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 13h7M8.5 16.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="menuNotes">הצג/הסתר הערות</span></button>
         <button type="button" role="menuitem" id="menu-add" data-menu="add"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="menuAdd">הוסף פריט</span></button>
+        <button type="button" role="menuitem" id="menu-copy" data-menu="copy"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 15V5.5A1.5 1.5 0 0 1 7.5 4H16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="menuCopy">העתק קניות לליסטיפיי</span></button>
         <button type="button" role="menuitem" class="histbtn" id="hist-btn"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v4.5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mlab" data-i18n="menuHistory">היסטוריה</span></button>
         <button type="button" role="menuitem" class="baklink" id="backup-link"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 11l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mlab" data-i18n="backupLink">גיבוי</span></button>
         <button type="button" role="menuitem" id="menu-install" data-menu="install"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 8h2M12 11v5M9.5 13.5 12 16l2.5-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="mlab" data-i18n="menuInstall">התקנה למסך הבית</span></button>
@@ -424,7 +425,10 @@ window.RGMY_STRINGS = {
         pricePh: "₪", priceLabel: "מחיר (₪, לא חובה)", handleItem: "גרירה לשינוי הסדר", sumTotal: "הכל", sumSel: "נבחרים", sumUnsel: "לא נבחרים", sumChk: "סומן", sumUnchk: "לא סומן", optToCheck: "הפיכה לצ'קליסט", optToList: "הפיכה לרשימה רגילה", moveTo: "העבר לקטגוריה אחרת", moveTitle: "להעביר לאיזו קטגוריה?", movedTo: "הועבר ל-{x}", noOther: "אין עוד קטגוריה. אפשר ליצור אחת חדשה ולהעביר אליה.",
         print: "הדפסה", searchPh: "חיפוש", searchLabel: "חיפוש ברשימות ובפריטים", searchClear: "ניקוי החיפוש", searchEmpty: "אין התאמה",
         listDefault: "רשימה 1", pickList: "בחר רשימה", newList: "＋ רשימה חדשה", listAdd: "רשימה חדשה", listPh: "שם הרשימה", renameList: "שינוי שם הרשימה", confirmDelList: "למחוק את הרשימה „{x}” וכל מה שבתוכה?", lastList: "צריכה להישאר לפחות רשימה אחת.",
-        menuBtn: "תפריט", homeBtn: "קניותיפיי, מסך הבית", menuLang: "שפה", menuZoom: "זום", menuNight: "מצב לילה", menuTheme: "ערכת נושא", menuNotes: "הצג/הסתר הערות", menuAdd: "הוסף פריט", addClose: "סגירה", menuHistory: "היסטוריה", menuAccount: "חשבון", menuInstall: "התקנה למסך הבית",
+        menuBtn: "תפריט", homeBtn: "קניותיפיי, מסך הבית", menuLang: "שפה", menuZoom: "זום", menuNight: "מצב לילה", menuTheme: "ערכת נושא", menuNotes: "הצג/הסתר הערות", menuAdd: "הוסף פריט", menuCopy: "העתק קניות לליסטיפיי", addClose: "סגירה", menuHistory: "היסטוריה", menuAccount: "חשבון", menuInstall: "התקנה למסך הבית",
+        copyAsk: "להעתיק את קטגוריית קניות לליסטיפיי, עם כל הרשימות והפריטים? קניותיפיי לא ישתנה.",
+        copyDone: "הועתק לליסטיפיי: {lists} רשימות, {items} פריטים", copyAlready: "כבר הועתק",
+        copyFail: "ההעתקה לא הצליחה. קניותיפיי לא השתנה.", copyNeed: "צריך להיות מחובר כדי להעתיק.",
         restoreBtn: "שיחזור", restoreBtnLabel: "שיחזור", restoreTitle: "שיחזור", backupLink: "גיבוי", backupEmpty: "אין עדיין מה לגבות",
         restoreOnly: "הפריטים מהקובץ מתווספים למה שכבר כאן. שום דבר לא נמחק בלי אישור.",
         restoreList: "רשימה", restoreLists: "רשימות", restoreItem: "פריט", restoreItems: "פריטים",
@@ -449,7 +453,10 @@ window.RGMY_STRINGS = {
         pricePh: "₪", priceLabel: "Price (₪, optional)", handleItem: "Drag to reorder", sumTotal: "All", sumSel: "Selected", sumUnsel: "Not selected", sumChk: "Checked", sumUnchk: "Not checked", optToCheck: "Turn into a checklist", optToList: "Turn into a regular list", moveTo: "Move to another category", moveTitle: "Move to which category?", movedTo: "Moved to {x}", noOther: "There's no other category yet. You can create one and move the item there.",
         print: "Print", searchPh: "Search", searchLabel: "Search lists and items", searchClear: "Clear search", searchEmpty: "No matches",
         listDefault: "List 1", pickList: "Choose a list", newList: "＋ New list", listAdd: "New list", listPh: "List name", renameList: "Rename list", confirmDelList: "Delete the list “{x}” and everything in it?", lastList: "At least one list has to stay.",
-        menuBtn: "Menu", homeBtn: "Purchasify, home", menuLang: "Language", menuZoom: "Zoom", menuNight: "Night mode", menuTheme: "Theme", menuNotes: "Show/hide notes", menuAdd: "Add item", addClose: "Close", menuHistory: "History", menuAccount: "Account", menuInstall: "Install to home screen",
+        menuBtn: "Menu", homeBtn: "Purchasify, home", menuLang: "Language", menuZoom: "Zoom", menuNight: "Night mode", menuTheme: "Theme", menuNotes: "Show/hide notes", menuAdd: "Add item", menuCopy: "Copy shopping to Listify", addClose: "Close", menuHistory: "History", menuAccount: "Account", menuInstall: "Install to home screen",
+        copyAsk: "Copy the Shopping category to Listify, with every list and item? Purchasify will not change.",
+        copyDone: "Copied to Listify: {lists} lists, {items} items", copyAlready: "Already copied",
+        copyFail: "The copy did not finish. Purchasify was not changed.", copyNeed: "Sign in to copy.",
         restoreBtn: "Restore", restoreBtnLabel: "Restore", restoreTitle: "Restore", backupLink: "Backup", backupEmpty: "Nothing to back up yet.",
         restoreOnly: "Items from the file are merged into what is already here. Nothing is deleted without a confirmation.",
         restoreList: "list", restoreLists: "lists", restoreItem: "item", restoreItems: "items",
@@ -461,13 +468,14 @@ window.RGMY_STRINGS = {
         history: "History", historyEmpty: "No saved changes yet.", historyBack: "Close", historyDownload: "Download", historyRestore: "Bring back", deletedHead: "Recently deleted" }
 };
 </script>
-<script src="version.js?v=7"></script>
+<script src="version.js?v=8"></script>
 <script src="rg-sync-status.js?v=1"></script>
 <script src="../../shared/rg-account.js"></script>
 <script src="../common.js"></script>
 <script src="lists.js?v=5"></script>
+<script src="copy-listify.js?v=1"></script>
 <script src="restore.js?v=1"></script>
-<script src="app.js?v=56"></script>
+<script src="app.js?v=57"></script>
 <script src="../../shared/rg-topbar.js?v=5" data-nohome="1" data-slot=".topbar"></script>
 
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(function(){});}</script>
