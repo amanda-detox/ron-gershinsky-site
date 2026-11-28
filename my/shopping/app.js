@@ -780,7 +780,7 @@
     var hint = $("cathint"); hint.textContent = t("catHint"); hint.hidden = !uid || !!lsGet("rg-my-shopping-hint2");
     var ph = c.ph || "ph", ai = $("add-input");
     ai.setAttribute("data-i18n-ph", ph); ai.setAttribute("data-i18n-label", ph); ai.placeholder = t(ph); ai.setAttribute("aria-label", t(ph));
-    $("empty-p").textContent = c.empty ? t(c.empty) : t("emptyCat");
+    $("empty-p").textContent = listsFor(cur).length ? t("emptyList") : t("emptyCat");
     $("suggest").hidden = cur !== "main";
     act.sort(function (a, b) { return (ordOf(a) - ordOf(b)) || ((a.created || 0) - (b.created || 0)); }); // Ron's priority order (☰ drag), new items at the top
     var chkM = openIsChk();
