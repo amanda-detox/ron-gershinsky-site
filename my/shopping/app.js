@@ -1352,8 +1352,66 @@
     var el = $("add-input"); if (el) { try { el.focus(); } catch (e) {} }
   }
   function clickBar(sel) { var n = document.querySelector(sel); if (!n) return false; n.click(); return true; }
+  /* TEMPORARY one-time copy. A later PR removes #menu-copy, data-menu "copy", copyToListify,
+     the copyAsk / copyDone / copyAlready / copyFail / copyNeed strings, and my/shopping/copy-listify.js.
+     The done flag rg-my-shopping-tolistify:<user> and the Listify record m:shopcopy1 stay, so the lists are not copied twice.
+     Removing the button does not delete the copied category. */
+  var copyBusy = false;
+  function ideasDoc(raw) {
+    var doc = jparse(raw, null);
+    return doc && doc.items && typeof doc.items === "object" ? doc : null;
+  }
+  function copyToListify() {
+    var C = window.RGShopCopy, flag = "rg-my-shopping-tolistify:" + (uid || ""), cache = "rg-myideas-v1:" + (uid || "");
+    var baseK = "rg-myideas-base:" + (uid || ""), prevK = "rg-myideas-base-prev:" + (uid || "");
+    if (!uid || !A) { toast(t("copyNeed")); return; }
+    if (!C) { toast(t("copyFail")); return; }
+    if (lsGet(flag) === "1" || C.hasMarker((ideasDoc(lsGet(cache)) || {}).items)) { lsSet(flag, "1"); toast(t("copyAlready")); return; }
+    if (!window.confirm(t("copyAsk"))) return;
+    if (copyBusy) return;
+    copyBusy = true;
+    var shopI = JSON.stringify(items), shopC = JSON.stringify(catsMap);
+    A.get("myideas", "items").then(function (cloud) {
+      if (JSON.stringify(items) !== shopI || JSON.stringify(catsMap) !== shopC) { copyBusy = false; toast(t("copyFail")); return; }
+      var localDoc = ideasDoc(lsGet(cache));
+      var cloudItems = cloud && cloud.items && typeof cloud.items === "object" ? cloud.items : {};
+      var built;
+      try {
+        built = C.build({
+          shopItems: items, shopCats: catsMap, builtins: builtinSpecs(),
+          local: localDoc ? localDoc.items : {}, cloud: cloudItems,
+          now: Date.now(), fallbackList: t("listDefault") || "רשימה 1"
+        });
+      } catch (err) { copyBusy = false; toast(t("copyFail")); return; }
+      if (JSON.stringify(items) !== shopI || JSON.stringify(catsMap) !== shopC) { copyBusy = false; toast(t("copyFail")); return; }
+      if (built.already) { lsSet(flag, "1"); copyBusy = false; toast(t("copyAlready")); return; }
+      var prevCache = lsGet(cache), prevBase = lsGet(baseK), prevPrev = lsGet(prevK);
+      var seeded = !!((localDoc && localDoc.seeded) || (cloud && cloud.seeded));
+      var body = JSON.stringify({ items: built.ideas, pending: false, seeded: seeded });
+      try { localStorage.setItem(cache, body); } catch (e) { copyBusy = false; toast(t("copyFail")); return; }
+      if (localStorage.getItem(cache) !== body) { copyBusy = false; toast(t("copyFail")); return; }
+      try {
+        if (prevBase) localStorage.setItem(prevK, prevBase);
+        localStorage.setItem(baseK, JSON.stringify(built.ideas));
+      } catch (e2) {}
+      return A.set("myideas", "items", { v: 1, seeded: seeded, items: built.ideas }).then(function () {
+        lsSet(flag, "1");
+        copyBusy = false;
+        toast(t("copyDone").replace("{lists}", String(built.lists)).replace("{items}", String(built.items)));
+      }, function () {
+        try {
+          if (prevCache == null) localStorage.removeItem(cache); else localStorage.setItem(cache, prevCache);
+          if (prevBase == null) localStorage.removeItem(baseK); else localStorage.setItem(baseK, prevBase);
+          if (prevPrev == null) localStorage.removeItem(prevK); else localStorage.setItem(prevK, prevPrev);
+        } catch (e3) {}
+        copyBusy = false;
+        toast(t("copyFail"));
+      });
+    }, function () { copyBusy = false; toast(t("copyFail")); });
+  }
   function runAppMenu(act) {
     closeAppMenu();
+    if (act === "copy") { copyToListify(); return; }
     if (act === "lang") { setTimeout(function () { clickBar(".rgtb-lang > .rgtb-b"); }, 30); return; }
     if (act === "zoom") { setTimeout(function () { clickBar(".rgtb-zoom > .rgtb-b"); }, 30); return; }
     if (act === "night") { if (!clickBar(".rgtb-theme")) clickBar("#theme-btn"); return; }
