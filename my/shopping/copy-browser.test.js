@@ -231,7 +231,7 @@ async function main() {
     check(!sawDialog, "a second tap does not ask again and does not write");
 
     await page.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-v66" && document.getElementById("box-picker"); }, null, { timeout: 15000 });
+    await page.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-v67" && document.getElementById("box-picker"); }, null, { timeout: 15000 });
     await page.click("#box-picker");
     await page.locator("#bmenu").waitFor({ state: "visible" });
     check((await page.locator("#bmenu").innerText()).indexOf("קניות") !== -1 && (await page.locator("#bmenu").innerText()).indexOf("כללי") !== -1, "Listify shows the new category beside the one that was already there");

@@ -61,9 +61,8 @@
   function now() { lastT = Math.max(Date.now(), lastT + 1); return lastT; }
   function newId() { return now().toString(36) + Math.random().toString(36).slice(2, 8); }
   function clean(s, n) { return String(s || "").replace(/[ \t\u00a0]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, n); }
-  /* Item notes were capped at 500 (textarea maxlength and clean()). The cap is now 5× that.
-     cleanNote() does not slice: a note is stored whole. The field stops new typing at NOTE_MAX and says so. */
-  var NOTE_MAX = 2500;
+  /* Notes are stored whole. cleanNote() does not slice. The field stops new typing at NOTE_MAX. */
+  var NOTE_MAX = 7000;
   function cleanNote(s) { return String(s || "").replace(/[ \t\u00a0]+/g, " ").replace(/\n{3,}/g, "\n\n").trim(); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 

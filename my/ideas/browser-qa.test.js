@@ -137,15 +137,15 @@ async function main() {
     await signPage.route("https://fra.cloud.appwrite.io/**", function (route) { route.abort(); });
     await signPage.addInitScript(userScript(cacheScript("QA-UNSYNCED", Date.now(), true)));
     await signPage.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
-    await signPage.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-v66"; });
-    check(true, "the on-screen label shows myideas-v66");
+    await signPage.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-v67"; });
+    check(true, "the on-screen label shows myideas-v67");
     var srcs = await signPage.evaluate(function () {
       return Array.prototype.map.call(document.scripts, function (s) { return s.src || ""; }).join("\n");
     });
-    check(srcs.indexOf("app.js?v=64") !== -1 && srcs.indexOf("attachments.js?v=1") !== -1 && srcs.indexOf("version.js?v=9") !== -1 && srcs.indexOf("rg-sync-status.js?v=9") !== -1 && srcs.indexOf("shared/rg-account.js") !== -1 && srcs.indexOf("sandbox-shared") === -1, "the page loads the bumped scripts");
+    check(srcs.indexOf("app.js?v=65") !== -1 && srcs.indexOf("attachments.js?v=1") !== -1 && srcs.indexOf("version.js?v=10") !== -1 && srcs.indexOf("rg-sync-status.js?v=9") !== -1 && srcs.indexOf("shared/rg-account.js") !== -1 && srcs.indexOf("sandbox-shared") === -1, "the page loads the bumped scripts");
     await signPage.evaluate(function () { document.getElementById("build").textContent = "rg-myideas-v8"; });
     await signPage.evaluate(function () { window.dispatchEvent(new Event("online")); });
-    await signPage.waitForFunction(function () { return document.getElementById("build").textContent === "myideas-v66"; });
+    await signPage.waitForFunction(function () { return document.getElementById("build").textContent === "myideas-v67"; });
     check(true, "the running script rewrites a stale v8 label");
     await sign.setOffline(true);
     await signPage.click("#menu-btn");
@@ -510,7 +510,9 @@ async function main() {
     featPage.on("dialog", function (d) { featAsk.push(d.message()); d.accept(); });
     await installCloud(featPage, featStore);
     await featPage.addInitScript(userScript(
-      "localStorage.setItem('rg-myideas-v1:" + UID + "'," + JSON.stringify(JSON.stringify(featDoc)) + ");"
+      "var prev=localStorage.getItem('rg-myideas-v1:" + UID + "');" +
+      "var keep=false;try{var d=JSON.parse(prev);keep=!!(d&&d.items&&d.items.s1&&d.items.s1.note&&d.items.s1.note.length===7000);}catch(e){}" +
+      "if(!keep)localStorage.setItem('rg-myideas-v1:" + UID + "'," + JSON.stringify(JSON.stringify(featDoc)) + ");"
     ));
     await featPage.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
     await featPage.waitForFunction(function () { return document.getElementById("box-name") && document.getElementById("box-name").textContent === "כללי" && document.body.innerText.indexOf("Alpha one") !== -1; });
@@ -519,7 +521,7 @@ async function main() {
       var p = document.getElementById("picker").getBoundingClientRect();
       return { boxAbove: b.bottom <= p.top + 1, noteMax: (document.querySelector(".notein") || {}).maxLength || 0 };
     });
-    check(stack.boxAbove && stack.noteMax === 2500, "the category dropdown sits above the lists and the note field allows 2500");
+    check(stack.boxAbove && stack.noteMax === 7000, "the category dropdown sits above the lists and the note field allows 7000");
     function noteMap(page) {
       return page.evaluate(function (uid) {
         var raw = localStorage.getItem("rg-myideas-v1:" + uid);
@@ -598,14 +600,14 @@ async function main() {
       var el = document.querySelector(".e-note");
       el.value = new Array(n + 1).join("נ");
       el.dispatchEvent(new Event("input", { bubbles: true }));
-    }, 2500);
+    }, 7000);
     await featPage.waitForSelector(".ed .notemax:not([hidden])");
     var maxMsg = await featPage.evaluate(function () {
       var p = document.querySelector(".ed .notemax");
       var cs = getComputedStyle(p), gold = getComputedStyle(p.querySelector("bdi"));
       return { text: p.textContent, color: cs.color, gold: gold.color, len: document.querySelector(".e-note").value.length };
     });
-    check(maxMsg.len === 2500 && maxMsg.text.indexOf("הגעת לאורך המרבי של הערה") !== -1 && maxMsg.text.indexOf("2500/2500") !== -1 && maxMsg.color === "rgb(91, 141, 239)" && maxMsg.gold === "rgb(245, 197, 66)", "a full note shows a blue and gold limit message with a counter");
+    check(maxMsg.len === 7000 && maxMsg.text.indexOf("הגעת לאורך המרבי של הערה") !== -1 && maxMsg.text.indexOf("7000/7000") !== -1 && maxMsg.color === "rgb(91, 141, 239)" && maxMsg.gold === "rgb(245, 197, 66)", "a full note shows a blue and gold limit message with a counter");
     await featPage.evaluate(function () { document.documentElement.style.zoom = "1.2"; });
     await featPage.setViewportSize({ width: 320, height: 700 });
     var fitDark = await featPage.evaluate(function () {
@@ -626,9 +628,26 @@ async function main() {
     await featPage.click('[data-a="save"]');
     await featPage.waitForFunction(function (uid) {
       var doc = JSON.parse(localStorage.getItem("rg-myideas-v1:" + uid) || "{}");
-      return doc.items && doc.items.s1 && doc.items.s1.note && doc.items.s1.note.length === 2500 && doc.items.keep.note.length === 500;
+      return doc.items && doc.items.s1 && doc.items.s1.note && doc.items.s1.note.length === 7000 && doc.items.keep.note.length === 500;
     }, UID);
-    check(true, "saving a max-length note stores all 2500 characters and leaves the older note whole");
+    check(true, "saving a max-length note stores all 7000 characters and leaves the older note whole");
+    var shown = await featPage.evaluate(function () {
+      var n = document.querySelector('[data-id="s1"] .note');
+      return { len: n ? n.textContent.length : 0, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
+    });
+    check(shown.len === 7000 && shown.sw <= shown.cw + 1, "a 7000-character note renders on the phone without sideways scroll");
+    await featPage.reload({ waitUntil: "domcontentloaded" });
+    await featPage.waitForFunction(function (uid) {
+      var doc = JSON.parse(localStorage.getItem("rg-myideas-v1:" + uid) || "{}");
+      return doc.items && doc.items.s1 && doc.items.s1.note && doc.items.s1.note.length === 7000;
+    }, UID);
+    await featPage.click("#picker");
+    await featPage.locator('[data-pick="shop"]').click();
+    await featPage.waitForFunction(function () {
+      var n = document.querySelector('[data-id="s1"] .note');
+      return n && n.textContent.length === 7000 && document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1;
+    });
+    check(true, "the 7000-character note is still there after reload");
     await featPage.click("#menu-btn");
     await featPage.click("#menu-notes");
     await featPage.waitForFunction(function () { var n = document.querySelector('[data-id="s1"] .note'); return n && n.classList.contains("note-off"); });
@@ -658,11 +677,11 @@ async function main() {
       var back = window.RGMyIdeasRestore.parse(file);
       return { len: back.items.s1.note.length, lists: back.summary.listCount, items: back.summary.itemCount, box: back.items["b:brand"] ? back.items["b:brand"].name : (function () { var k, x; for (k in back.items) { x = back.items[k]; if (x && x.type === "box") return x.name || ""; } return ""; })() };
     }, UID);
-    check(backup.len === 2500 && backup.items >= 24 && backup.lists >= 2, "backup and restore keep a long note and a long list");
+    check(backup.len === 7000 && backup.items >= 24 && backup.lists >= 2, "backup and restore keep a long note and a long list");
     await waitFor(function () {
       var doc = cloudValue(featStore, "items");
       if (!doc || !doc.items || !doc.items.s1) return false;
-      return doc.items.s1.note && doc.items.s1.note.length === 2500 && doc.items.keep && doc.items.keep.note.length === 500 && doc.items["c:shop"] && !doc.items["c:shop"].deleted;
+      return doc.items.s1.note && doc.items.s1.note.length === 7000 && doc.items.keep && doc.items.keep.note.length === 500 && doc.items["c:shop"] && !doc.items["c:shop"].deleted;
     }, 15000);
     check(true, "sync uploads the whole long note and the list");
     var featB = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
@@ -676,7 +695,7 @@ async function main() {
       var raw = localStorage.getItem("rg-myideas-v1:" + "qa-user");
       if (!raw) return false;
       var doc = JSON.parse(raw);
-      return doc.items && doc.items.s1 && doc.items.s1.note && doc.items.s1.note.length === 2500 && doc.items["c:shop"] && !doc.items["c:shop"].deleted;
+      return doc.items && doc.items.s1 && doc.items.s1.note && doc.items.s1.note.length === 7000 && doc.items["c:shop"] && !doc.items["c:shop"].deleted;
     });
     await pageB2.click("#picker");
     await pageB2.click('[data-pick="shop"]');
