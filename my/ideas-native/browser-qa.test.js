@@ -1,5 +1,5 @@
 /* Headless-browser check for live Listify.
-   Run: node my/ideas/browser-qa.test.js
+   Run: node my/ideas-native/browser-qa.test.js
    Needs playwright-core (or playwright) and Chrome. */
 "use strict";
 var http = require("http");
@@ -136,16 +136,16 @@ async function main() {
     signPage.on("pageerror", function (err) { signErr.push(String(err)); });
     await signPage.route("https://fra.cloud.appwrite.io/**", function (route) { route.abort(); });
     await signPage.addInitScript(userScript(cacheScript("QA-UNSYNCED", Date.now(), true)));
-    await signPage.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
-    await signPage.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-v67"; });
-    check(true, "the on-screen label shows myideas-v67");
+    await signPage.goto("http://127.0.0.1:" + PORT + "/my/ideas-native/", { waitUntil: "domcontentloaded" });
+    await signPage.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-native-v1"; });
+    check(true, "the on-screen label shows myideas-native-v1");
     var srcs = await signPage.evaluate(function () {
       return Array.prototype.map.call(document.scripts, function (s) { return s.src || ""; }).join("\n");
     });
-    check(srcs.indexOf("app.js?v=65") !== -1 && srcs.indexOf("attachments.js?v=1") !== -1 && srcs.indexOf("version.js?v=10") !== -1 && srcs.indexOf("rg-sync-status.js?v=9") !== -1 && srcs.indexOf("shared/rg-account.js") !== -1 && srcs.indexOf("sandbox-shared") === -1, "the page loads the bumped scripts");
+    check(srcs.indexOf("app.js?v=66") !== -1 && srcs.indexOf("attachments.js?v=1") !== -1 && srcs.indexOf("version.js?v=11") !== -1 && srcs.indexOf("rg-sync-status.js?v=9") !== -1 && srcs.indexOf("shared/rg-account.js") !== -1 && srcs.indexOf("sandbox-shared") === -1, "the page loads the bumped scripts");
     await signPage.evaluate(function () { document.getElementById("build").textContent = "rg-myideas-v8"; });
     await signPage.evaluate(function () { window.dispatchEvent(new Event("online")); });
-    await signPage.waitForFunction(function () { return document.getElementById("build").textContent === "myideas-v67"; });
+    await signPage.waitForFunction(function () { return document.getElementById("build").textContent === "myideas-native-v1"; });
     check(true, "the running script rewrites a stale v8 label");
     await sign.setOffline(true);
     await signPage.click("#menu-btn");
@@ -177,7 +177,7 @@ async function main() {
     await installCloud(pageA, store);
     await installCloud(pageB, store);
     await pageA.addInitScript(userScript(cacheScript("מ-א", 3500, true)));
-    await pageA.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
+    await pageA.goto("http://127.0.0.1:" + PORT + "/my/ideas-native/", { waitUntil: "domcontentloaded" });
     await waitFor(function () {
       var doc = cloudValue(store, "items");
       return doc && doc.items.a && doc.items.a.text === "מ-א";
@@ -185,7 +185,7 @@ async function main() {
     await new Promise(function (r) { setTimeout(r, 1500); });
     check(true, "device A published its text first");
     await pageB.addInitScript(userScript(cacheScript("מ-ב", 2000, true)));
-    await pageB.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
+    await pageB.goto("http://127.0.0.1:" + PORT + "/my/ideas-native/", { waitUntil: "domcontentloaded" });
     await pageB.waitForFunction(function (note) {
       var el = document.getElementById("clash");
       return el && el.textContent.indexOf(note) !== -1;
@@ -238,7 +238,7 @@ async function main() {
       "localStorage.removeItem('rg-myideas-hist2:" + UID + "');" +
       "localStorage.setItem('rg-myideas-hist:" + UID + "'," + JSON.stringify(JSON.stringify(snaps)) + ");"
     ));
-    await oldPage.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
+    await oldPage.goto("http://127.0.0.1:" + PORT + "/my/ideas-native/", { waitUntil: "domcontentloaded" });
     await oldPage.waitForSelector("#hist-btn", { state: "attached" });
     var earlyRestore = await oldPage.evaluate(function () {
       var open = document.getElementById("hist-btn");
@@ -255,7 +255,7 @@ async function main() {
       return "ok";
     });
     check(earlyRestore === "ok", "שחזר works on the first click (" + earlyRestore + ")");
-    await oldPage.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
+    await oldPage.goto("http://127.0.0.1:" + PORT + "/my/ideas-native/", { waitUntil: "domcontentloaded" });
     await oldPage.click("#menu-btn");
     await oldPage.click("#hist-btn");
     await oldPage.waitForSelector('[data-s="r:row-0"]');
@@ -314,7 +314,7 @@ async function main() {
       "localStorage.setItem('rg-myideas-v1:" + UID + "'," + JSON.stringify(JSON.stringify(searchDoc)) + ");"
     ));
     var shotDir = "/opt/cursor/artifacts";
-    await searchPage.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
+    await searchPage.goto("http://127.0.0.1:" + PORT + "/my/ideas-native/", { waitUntil: "domcontentloaded" });
     await searchPage.waitForFunction(function () { return document.body && document.body.innerText.indexOf("Middle skip") !== -1; });
     function idsOf(page) {
       return page.evaluate(function () {
@@ -514,7 +514,7 @@ async function main() {
       "var keep=false;try{var d=JSON.parse(prev);keep=!!(d&&d.items&&d.items.s1&&d.items.s1.note&&d.items.s1.note.length===7000);}catch(e){}" +
       "if(!keep)localStorage.setItem('rg-myideas-v1:" + UID + "'," + JSON.stringify(JSON.stringify(featDoc)) + ");"
     ));
-    await featPage.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
+    await featPage.goto("http://127.0.0.1:" + PORT + "/my/ideas-native/", { waitUntil: "domcontentloaded" });
     await featPage.waitForFunction(function () { return document.getElementById("box-name") && document.getElementById("box-name").textContent === "כללי" && document.body.innerText.indexOf("Alpha one") !== -1; });
     var stack = await featPage.evaluate(function () {
       var b = document.getElementById("box-picker").getBoundingClientRect();
@@ -690,7 +690,7 @@ async function main() {
     pageB2.on("pageerror", function (err) { featBErr.push(String(err)); });
     await installCloud(pageB2, featStore);
     await pageB2.addInitScript(userScript("localStorage.setItem('rg-myideas-v1:" + UID + "'," + JSON.stringify(JSON.stringify({ items: {}, pending: false, seeded: true })) + ");"));
-    await pageB2.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
+    await pageB2.goto("http://127.0.0.1:" + PORT + "/my/ideas-native/", { waitUntil: "domcontentloaded" });
     await pageB2.waitForFunction(function () {
       var raw = localStorage.getItem("rg-myideas-v1:" + "qa-user");
       if (!raw) return false;
@@ -763,7 +763,7 @@ async function main() {
     var layPage = await lay.newPage();
     await layPage.route("https://fra.cloud.appwrite.io/**", function (route) { route.abort(); });
     await layPage.addInitScript(userScript("localStorage.setItem('rg-myideas-v1:" + UID + "'," + JSON.stringify(JSON.stringify({ items: layItems, pending: false, seeded: true })) + ");"));
-    await layPage.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
+    await layPage.goto("http://127.0.0.1:" + PORT + "/my/ideas-native/", { waitUntil: "domcontentloaded" });
     await layPage.waitForSelector('[data-id="a1"] .notetog');
     var narrow = await layPage.evaluate(function () {
       var row = document.querySelector('[data-id="a1"]');
@@ -869,7 +869,7 @@ async function main() {
       return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
     });
     await ordPage.addInitScript(userScript("localStorage.setItem('rg-myideas-v1:" + UID + "'," + JSON.stringify(JSON.stringify({ items: ordItems, pending: false, seeded: true })) + ");"));
-    await ordPage.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
+    await ordPage.goto("http://127.0.0.1:" + PORT + "/my/ideas-native/", { waitUntil: "domcontentloaded" });
     await ordPage.waitForFunction(function () { return document.getElementById("box-name") && document.getElementById("box-name").textContent === "כללי" && document.body.innerText.indexOf("פריט") !== -1; });
     check(await ordPage.evaluate(function () { return document.documentElement.dir; }) === "rtl", "the category page is Hebrew RTL");
     await ordPage.click("#picker");
@@ -976,7 +976,7 @@ async function main() {
     var pageB = await ordB.newPage();
     await pageB.route("https://fra.cloud.appwrite.io/**", function (route) { route.abort(); });
     await pageB.addInitScript(userScript("localStorage.setItem('rg-myideas-v1:" + UID + "'," + JSON.stringify(rawOrder) + ");"));
-    await pageB.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
+    await pageB.goto("http://127.0.0.1:" + PORT + "/my/ideas-native/", { waitUntil: "domcontentloaded" });
     await pageB.click("#box-picker");
     await pageB.waitForSelector("#bmenu .pm-name");
     var reloaded = await pageB.evaluate(function () {

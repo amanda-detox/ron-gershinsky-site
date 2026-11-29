@@ -1,10 +1,10 @@
 {
-  "id": "/ron-gershinsky-site/my/ideas/",
+  "id": "/ron-gershinsky-site/my/ideas-native/",
   "name": "ליסטיפיי · Listify",
   "short_name": "ליסטיפיי",
   "description": "רשימות פרטיות לפי קטגוריות: רעיונות, משימות ויעדים, שמורות בחשבון שלך · Private lists by category: ideas, tasks and goals, saved in your account",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/ron-gershinsky-site/my/ideas-native/",
+  "scope": "/ron-gershinsky-site/my/ideas-native/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0a1a3f",

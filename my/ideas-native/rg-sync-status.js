@@ -1,4 +1,4 @@
-/* Live private Listify (my/ideas/). App id myideas, storage prefix rg-myideas-.
+/* Native Listify copy (my/ideas-native/). App id myideas, storage prefix rg-myideas-.
    Cloud rows stay in database ron, table userdata, app myideas.
    Reads still abort after 15s. A full-document upload gets 60s, then a visible
    cutoff and a retry with growing backoff. A large-deletion question stays up

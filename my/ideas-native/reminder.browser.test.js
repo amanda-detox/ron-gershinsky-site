@@ -1,5 +1,5 @@
 /* Per-item reminder popup for live Listify.
-   Run: node my/ideas/reminder.browser.test.js
+   Run: node my/ideas-native/reminder.browser.test.js
    Needs playwright-core (or playwright) and Chrome. */
 "use strict";
 var http = require("http");
@@ -116,7 +116,7 @@ async function main() {
     page.on("pageerror", function (err) { errs.push(String(err)); });
     await page.route("https://fra.cloud.appwrite.io/**", function (route) { route.abort(); });
     await page.addInitScript(userScript(docScript(items())));
-    await page.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
+    await page.goto("http://127.0.0.1:" + PORT + "/my/ideas-native/", { waitUntil: "domcontentloaded" });
     await page.waitForSelector('[data-id="milk"] .remind');
     await page.waitForSelector('[data-id="plain"] .txt');
     var before = await page.evaluate(function () {
@@ -271,7 +271,7 @@ async function main() {
     native.on("pageerror", function (err) { nerr.push(String(err)); });
     await installCloud(native, store, keys);
     await native.addInitScript(nativeScript() + userScript(docScript(items())));
-    await native.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
+    await native.goto("http://127.0.0.1:" + PORT + "/my/ideas-native/", { waitUntil: "domcontentloaded" });
     await native.waitForFunction(function () { return window.__reminderSync && window.__reminderSync.length > 0; });
     var first = await native.evaluate(function () { return window.__reminderSync[0]; });
     check(first === "[]", "loading items syncs an empty reminder list");

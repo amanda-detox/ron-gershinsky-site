@@ -1,4 +1,4 @@
-/* Status rules for live private Listify. Run: node my/ideas/rg-sync-status.test.js */
+/* Status rules for the native Listify copy. Run: node my/ideas-native/rg-sync-status.test.js */
 "use strict";
 var fs = require("fs");
 var path = require("path");
@@ -82,9 +82,9 @@ assert(SS.BULK_MS === 60000 && SS.REQ_MS === 15000, "confirm window is 60s and t
 
 var root = path.join(__dirname, "../..");
 var liveAccount = fs.readFileSync(path.join(root, "shared/rg-account.js"), "utf8");
-var liveIdeas = fs.readFileSync(path.join(root, "my/ideas/app.js"), "utf8");
-var liveHtml = fs.readFileSync(path.join(root, "my/ideas/index.html"), "utf8");
-var liveSw = fs.readFileSync(path.join(root, "my/ideas/sw.js"), "utf8");
+var liveIdeas = fs.readFileSync(path.join(root, "my/ideas-native/app.js"), "utf8");
+var liveHtml = fs.readFileSync(path.join(root, "my/ideas-native/index.html"), "utf8");
+var liveSw = fs.readFileSync(path.join(root, "my/ideas-native/sw.js"), "utf8");
 var liveStore = fs.readFileSync(path.join(root, "my/store.js"), "utf8");
 var livePublic = fs.readFileSync(path.join(root, "shared/rg-public-store.js"), "utf8");
 assert(liveAccount.indexOf("AbortController") === -1 && liveAccount.indexOf("fetchWithTimeout") === -1, "live rg-account.js has no request timeout");
@@ -109,13 +109,13 @@ assert(liveSw.indexOf("var CACHE = RG_MYIDEAS_CACHE") !== -1 && liveSw.indexOf('
 assert(liveHtml.indexOf('updateViaCache:"none"') !== -1 && liveHtml.indexOf("גרסה חדשה מוכנה, תתעדכן אחרי הסנכרון") !== -1, "a new version reloads only when local edits are safe");
 assert(liveHtml.indexOf('id="print-btn"') !== -1 && liveHtml.indexOf("window.print()") !== -1 && liveHtml.indexOf('print: "הדפסה"') !== -1 && liveHtml.indexOf('print: "Print"') !== -1, "private Listify prints through the browser dialog");
 assert(liveHtml.indexOf('id="hist-btn"') !== -1 && liveHtml.indexOf('id="restore-file"') !== -1, "version history and file restore are on the live page");
-assert(liveSw.indexOf("rg-sync-status.js?v=9") !== -1 && liveSw.indexOf("app.js?v=65") !== -1 && liveSw.indexOf("attachments.js?v=1") !== -1 && liveSw.indexOf("restore.js?v=2") !== -1 && liveSw.indexOf("version.js?v=10") !== -1, "the service worker precaches the new helper and app");
+assert(liveSw.indexOf("rg-sync-status.js?v=9") !== -1 && liveSw.indexOf("app.js?v=66") !== -1 && liveSw.indexOf("attachments.js?v=1") !== -1 && liveSw.indexOf("restore.js?v=2") !== -1 && liveSw.indexOf("version.js?v=11") !== -1, "the service worker precaches the new helper and app");
 assert(liveHtml.indexOf('id="list-search"') !== -1 && liveIdeas.indexOf("function searchView") !== -1, "search is on the live page and does not replace the app id");
 assert(liveSw.indexOf("icon-maskable-192.png?v=56") !== -1 && liveSw.indexOf("icon-maskable-512.png?v=56") !== -1, "maskable icons are precached under the live cache");
 assert(liveIdeas.indexOf("sbxmyideas") === -1 && liveIdeas.indexOf("rg-sbx-ideas") === -1 && liveHtml.indexOf("rg-sbx-ideas") === -1 && liveHtml.indexOf("sandbox-tag") === -1, "live keeps its own keys and has no sandbox banner");
 var verFile = fs.readFileSync(path.join(__dirname, "version.js"), "utf8");
-assert(verFile.indexOf('RG_MYIDEAS_CACHE = "rg-myideas-v67"') !== -1 && liveSw.indexOf("rg-myideas-v67") === -1 && liveIdeas.indexOf("rg-myideas-v67") === -1, "the cache name is written once, in version.js");
-assert(liveHtml.indexOf("version.js?v=10") !== -1 && liveHtml.indexOf("version.js?v=10") < liveHtml.indexOf("attachments.js?v=1") && liveHtml.indexOf("attachments.js?v=1") < liveHtml.indexOf("app.js?v=65") && liveIdeas.indexOf("RG_MYIDEAS_CACHE") !== -1 && liveIdeas.indexOf('BUILD.slice(3)') !== -1, "the on-screen version is painted from version.js without the rg- prefix");
+assert(verFile.indexOf('RG_MYIDEAS_CACHE = "rg-myideas-native-v1"') !== -1 && liveSw.indexOf("rg-myideas-native-v1") === -1 && liveIdeas.indexOf("rg-myideas-native-v1") === -1, "the cache name is written once, in version.js");
+assert(liveHtml.indexOf("version.js?v=11") !== -1 && liveHtml.indexOf("version.js?v=11") < liveHtml.indexOf("attachments.js?v=1") && liveHtml.indexOf("attachments.js?v=1") < liveHtml.indexOf("app.js?v=66") && liveIdeas.indexOf("RG_MYIDEAS_CACHE") !== -1 && liveIdeas.indexOf('BUILD.slice(3)') !== -1, "the on-screen version is painted from version.js without the rg- prefix");
 assert(liveHtml.indexOf('id="backup-link"') !== -1 && liveHtml.indexOf('backupLink: "גיבוי"') !== -1 && liveHtml.indexOf('restoreBtn: "שיחזור"') !== -1 && liveHtml.indexOf('id="box-picker"') !== -1 && liveHtml.indexOf('id="notes-all"') !== -1, "backup, restore, categories, and note toggles are on the live page");
 assert(liveHtml.indexOf('class="rg-install"') === -1 && liveHtml.indexOf('id="rg-inst"') === -1 && liveHtml.indexOf('data-menu="install"') !== -1 && liveHtml.indexOf('menuInstall: "התקנה למסך הבית"') !== -1, "install is a menu item, not a blue button");
 assert(liveHtml.indexOf('dismissKey:"rg-inst-off"') !== -1 && liveHtml.indexOf("underMyHub:true") !== -1 && liveHtml.indexOf("../../shared/rg-install.js?v=1") !== -1, "the menu still uses the shared install flow");

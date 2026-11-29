@@ -1,5 +1,5 @@
 /* Android viewport check for Listify attachments against a mocked Appwrite Storage.
-   Run: node my/ideas/attachments.browser.test.js
+   Run: node my/ideas-native/attachments.browser.test.js
    Needs playwright-core (or playwright) and Chrome. */
 "use strict";
 var http = require("http");
@@ -157,8 +157,8 @@ async function main() {
         localStorage.setItem("rg-myideas-v1:" + payload.user.id, JSON.stringify(payload.doc));
       } catch (e) {}
     }, { user: { id: UID, email: "qa@example.com", name: "QA" }, doc: doc });
-    await page.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-v67"; });
+    await page.goto("http://127.0.0.1:" + PORT + "/my/ideas-native/", { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-native-v1"; });
     await page.getByText("משימה עם קובץ", { exact: true }).waitFor();
     check(await page.getByText("פריט שני", { exact: true }).count() === 1, "the other item is on the list before any upload");
     await page.getByText("משימה עם קובץ", { exact: true }).click();
@@ -317,7 +317,7 @@ async function main() {
       return route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ message: "missing" }) });
     });
     await out.addInitScript(function () { localStorage.setItem("rg-lang", "he"); });
-    await out.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
+    await out.goto("http://127.0.0.1:" + PORT + "/my/ideas-native/", { waitUntil: "domcontentloaded" });
     await out.locator("[data-when=out]").waitFor();
     check(await out.locator("main").isHidden(), "signed out hides the private lists");
     var signed = await out.evaluate(function () {

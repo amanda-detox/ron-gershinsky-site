@@ -1,4 +1,4 @@
-/* Restore from a JSON file for live Listify (my/ideas/).
+/* Restore from a JSON file for the native Listify copy (my/ideas-native/).
    Reads a listify-restore file, or a site export's myideas device/cloud value, and
    returns a preview. commit() writes only rg-myideas-* keys. It refuses sandbox keys.
    A site export is read from the rg-myideas-v1 device copy. Sandbox device keys are skipped. */

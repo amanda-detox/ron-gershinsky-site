@@ -23,7 +23,7 @@ import android.webkit.WebViewClient;
  * window.ListifyNative.syncReminders, including after the app is closed.
  */
 public final class MainActivity extends Activity {
-    private static final String START = "https://amanda-detox.github.io/ron-gershinsky-site/my/ideas/";
+    private static final String START = "https://amanda-detox.github.io/ron-gershinsky-site/my/ideas-native/";
     private static final int FILE_REQ = 4401;
     private static final int NOTIFY_REQ = 71;
     private WebView web;

@@ -1,5 +1,5 @@
 /* Protocol checks for Listify file attachments. No browser and no live Appwrite.
-   Run: node my/ideas/attachments.test.js */
+   Run: node my/ideas-native/attachments.test.js */
 "use strict";
 var fs = require("fs");
 var path = require("path");
@@ -13,8 +13,8 @@ var ver = fs.readFileSync(path.join(dir, "version.js"), "utf8");
 var account = fs.readFileSync(path.join(dir, "../../shared/rg-account.js"), "utf8");
 
 assert.strictEqual(account.indexOf("attachments"), -1, "shared rg-account.js is not part of this feature");
-assert.ok(ver.indexOf('RG_MYIDEAS_CACHE = "rg-myideas-v67"') !== -1, "cache is v67");
-assert.strictEqual(app.indexOf("rg-myideas-v67"), -1, "app.js does not repeat the cache name");
+assert.ok(ver.indexOf('RG_MYIDEAS_CACHE = "rg-myideas-native-v1"') !== -1, "cache is native-v1");
+assert.strictEqual(app.indexOf("rg-myideas-native-v1"), -1, "app.js does not repeat the cache name");
 ["נחתך", "לחתוך"].forEach(function (w) {
   assert.strictEqual(src.indexOf(w), -1, "attachments.js avoids " + w);
   assert.strictEqual(app.indexOf(w), -1, "app.js avoids " + w);

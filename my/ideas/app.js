@@ -6,10 +6,8 @@
    A confirmed file restore first saves the current lists as a version, then loads the file and syncs it as a deliberate overwrite. The file's own stamps stay as they are.
    Search filters and highlights the view only. It does not write, delete, or reorder lists or items.
    Listify (my/ideas/, formerly "Checklist") — private, per-user, synced through RGAccount.
-   Model: { v: 1, seeded: true, items: { <id>: { id, sec, text, note?, done, order, created, at, deleted?, seed?, mark?, files?, reminder? } } }
+   Model: { v: 1, seeded: true, items: { <id>: { id, sec, text, note?, done, order, created, at, deleted?, seed?, mark?, files? } } }
      files is optional metadata only: [{ id, name, size, mime, at }]. The bytes stay in Appwrite Storage, private to this user.
-     reminder, when set, is { at: "YYYY-MM-DDTHH:MM", notify, sound, vibrate, early } on the same item.
-     Clearing it removes the field. Items that never had one stay unchanged, and older builds ignore the extra field.
      mark is "ok" (✓) or "no" (✕). One field, so the two marks replace each other; tapping the same mark again clears it.
      Since v8 every list is the same kind (title, short note, נבחר, free drag order). Records from older versions may still carry
      status / progress / prev / due / kind: they are kept untouched and only read to work out "selected" (see isSel).
@@ -1166,84 +1164,16 @@
     el.style.height = "auto";
     el.style.height = Math.max(42, Math.min(el.scrollHeight + 2, 220)) + "px";
   }
-  /* A reminder lives on the item itself, so localStorage, backup JSON, and the items sync
-     already carry it. No new storage key. Missing reminder means the item behaves as before. */
-  var CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8.2V12l2.6 1.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var REMIND_SOUNDS = ["default", "chime", "bell", "soft", "silent"];
-  var REMIND_EARLY = ["none", "15m", "1h", "1d"];
-  function pad2(n) { return (n < 10 ? "0" : "") + n; }
-  function remindMs(at) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(at || ""));
-    if (!m) return NaN;
-    return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], 0, 0).getTime();
-  }
-  function remindLabel(at) {
-    var ms = remindMs(at), d;
-    if (!isFinite(ms)) return "";
-    d = new Date(ms);
-    return pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
-  }
-  function defaultRemindAt() {
-    var d = new Date();
-    d.setDate(d.getDate() + 1);
-    d.setHours(9, 0, 0, 0);
-    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "T09:00";
-  }
-  function remindSound(v) { return REMIND_SOUNDS.indexOf(v) >= 0 ? v : "default"; }
-  function remindEarly(v) { return REMIND_EARLY.indexOf(v) >= 0 ? v : "none"; }
-  function reminderOf(x) {
-    var r = x && x.reminder;
-    if (!r || typeof r !== "object" || Array.isArray(r)) return null;
-    if (!isFinite(remindMs(r.at))) return null;
-    return r;
-  }
-  function isRemindItem(x) {
-    return !!(x && !x.deleted && x.type !== "cat" && x.type !== "box" && x.type !== "meta" && typeof x.sec === "string" && x.sec);
-  }
-  function listNameOf(sec) { var c = catOf(sec); return c ? catName(c) : ""; }
-  function activeReminders() {
-    var out = [], k, x, r, ms;
-    for (k in items) {
-      x = items[k];
-      if (!isRemindItem(x)) continue;
-      r = reminderOf(x);
-      if (!r) continue;
-      ms = remindMs(r.at);
-      out.push({
-        id: x.id,
-        itemId: x.id,
-        title: label(x),
-        listName: listNameOf(x.sec),
-        atEpochMs: ms,
-        notify: r.notify !== false,
-        sound: remindSound(r.sound),
-        vibrate: r.vibrate !== false,
-        early: remindEarly(r.early)
-      });
-    }
-    out.sort(function (a, b) { return (a.atEpochMs - b.atEpochMs) || (a.itemId < b.itemId ? -1 : a.itemId > b.itemId ? 1 : 0); });
-    return out;
-  }
-  var remindSig = null;
-  function pushReminders() {
-    var list = uid ? activeReminders() : [], sig = JSON.stringify(list), bridge = window.ListifyNative;
-    if (sig === remindSig) return;
-    if (!bridge || typeof bridge.syncReminders !== "function") return;
-    try { bridge.syncReminders(sig); remindSig = sig; } catch (e) {}
-  }
   function row(x) { // ☰ on every item, open and selected (same look and place as Purchasify)
     if (editing === x.id) return '<li data-id="' + esc(x.id) + '">' + editor(x) + "</li>";
     var sel = isSel(x), n = label(x), g = x.mark === "no" ? "no" : showingOk(x) ? "ok" : "", chips = fileChips(x);
-    var rem = reminderOf(x), when = rem ? remindLabel(rem.at) : "";
     var cls = (sel ? "done" : (showC && x.ck) ? "ckd" : ""); if (g) cls = (cls ? cls + " " : "") + "mk-" + g; if (x.note) cls = (cls ? cls + " " : "") + "has-note"; if (chips) cls = (cls ? cls + " " : "") + "has-files";
     var box = '<button type="button" class="ckbox' + (g ? " on-" + g : "") + '" data-a="ck" role="checkbox" aria-checked="' + (g === "ok" ? "true" : "false") + '" aria-label="' + esc((g === "no" ? t("markNo") : g === "ok" ? t("markOk") : t("check")) + ": " + n) + '">' + (g === "ok" ? "✓" : g === "no" ? "✕" : "") + "</button>";
     return '<li data-id="' + esc(x.id) + '"' + (cls ? ' class="' + cls + '"' : "") + '>' +
       '<span class="handle ihandle" title="' + esc(t("dragItem")) + '" aria-label="' + esc(t("dragItem") + ": " + n) + '">☰</span>' +
       box +
-      '<div class="body" role="button" tabindex="0" data-a="edit" title="' + esc(t("edit")) + '"><span class="txt">' + hi(n) + "</span>" +
-      (when ? '<span class="rdue" dir="ltr">' + esc(when) + "</span>" : "") + "</div>" +
+      '<div class="body" role="button" tabindex="0" data-a="edit" title="' + esc(t("edit")) + '"><span class="txt">' + hi(n) + "</span></div>" +
       (x.note ? '<button type="button" class="notetog' + (noteHidden(x.id) ? "" : " on") + '" data-a="note" aria-pressed="' + (noteHidden(x.id) ? "false" : "true") + '" aria-label="' + esc(t("noteToggle")) + '">i</button>' : "") +
-      '<button type="button" class="remind' + (rem ? " on" : "") + '" data-a="remind" aria-label="' + esc(t("remindBtn") + (when ? " " + when : "") + ": " + n) + '">' + CLOCK + "</button>" +
       (showP ? '<input class="pin" data-price="' + esc(x.id) + '" type="text" inputmode="decimal" maxlength="10" enterkeyhint="done" autocomplete="off" placeholder="₪" value="' + (typeof x.price === "number" ? esc(String(x.price)) : "") + '" aria-label="' + esc(t("priceLabel") + ": " + n) + '">' : "") +
       (x.note ? '<span class="note' + (noteFolded(x) ? " note-off" : "") + '" data-a="edit">' + hi(x.note) + "</span>" : "") +
       (chips ? '<div class="fchips">' + chips + "</div>" : "") +
@@ -1292,7 +1222,7 @@
   function render() {
     var panels = $("panels"), pn = $("picker-name"); if (!panels || !pn) return;
     if (drag || idrag) { needRender = true; return; } // never rebuild under a finger that is dragging (a category or an item)
-    if (!uid) { pn.textContent = ""; closeMenu(); closeBoxMenu(); panels.innerHTML = ""; var nb0 = $("notesbar"); if (nb0) nb0.hidden = true; pushReminders(); setStatus(); return; } // signed out: nothing private on the page
+    if (!uid) { pn.textContent = ""; closeMenu(); closeBoxMenu(); panels.innerHTML = ""; var nb0 = $("notesbar"); if (nb0) nb0.hidden = true; setStatus(); return; } // signed out: nothing private on the page
     var unm = false; for (var uk in items) { var ux = items[uk]; if (!ux.deleted && ux.type !== "meta" && ux.sec && isSel(ux)) { upd(uk, { done: false, dord: null }); unm = true; } } // unmark old "נבחר" items: one list only (Ron 31.10)
     if (unm) { pending = true; saveLocal(); syncSoon(); }
     if (editing && (!items[editing] || items[editing].deleted)) editing = null;
@@ -1330,7 +1260,6 @@
     paintNotesAll();
     rendering = false;
     setStatus();
-    pushReminders();
   }
 
   function saveEdit(id) {
@@ -1454,78 +1383,6 @@
     return w;
   }
   function closeSheet() { var w = $("sheet"); if (!w) return; var f = w.onClose; w.onClose = null; w.parentNode.removeChild(w); if (f) f(); }
-  function remindPills(key, labelKey, opts, cur) {
-    return '<div class="kinds" role="radiogroup" aria-label="' + esc(t(labelKey)) + '">' + opts.map(function (o) {
-      return '<button type="button" class="kind" data-s="set:' + o.k + ":" + o.v + '" data-k="' + esc(o.k) + '" data-v="' + esc(o.v) + '" role="radio" aria-checked="' + (o.v === cur ? "true" : "false") + '">' + esc(o.l) + "</button>";
-    }).join("") + "</div>";
-  }
-  function remindPick(w, key, fallback) {
-    var b = w.querySelector('[data-k="' + key + '"][aria-checked="true"]');
-    return b ? b.getAttribute("data-v") : fallback;
-  }
-  function openReminder(id) {
-    var x = items[id], cur, at, date, time, notify, vibrate, sound, early, html;
-    if (!x || x.deleted) return;
-    cur = reminderOf(x);
-    at = cur ? String(cur.at) : defaultRemindAt();
-    date = at.slice(0, 10);
-    time = at.slice(11, 16);
-    notify = !cur || cur.notify !== false ? "1" : "0";
-    vibrate = !cur || cur.vibrate !== false ? "1" : "0";
-    sound = cur ? remindSound(cur.sound) : "default";
-    early = cur ? remindEarly(cur.early) : "none";
-    html = '<h3>' + esc(t("remindTitle")) + '</h3><p class="mnote">' + esc(label(x)) + "</p>" +
-      '<div class="rfield"><span>' + esc(t("remindWhen")) + '</span><div class="rwhen">' +
-      '<input type="date" class="r-date" value="' + esc(date) + '" aria-label="' + esc(t("remindWhen")) + '">' +
-      '<input type="time" class="r-time" value="' + esc(time) + '" step="60" aria-label="' + esc(t("remindWhen")) + '"></div></div>' +
-      '<div class="rfield"><span>' + esc(t("remindNotify")) + "</span>" + remindPills("notify", "remindNotify", [{ k: "notify", v: "1", l: t("remindYes") }, { k: "notify", v: "0", l: t("remindNo") }], notify) + "</div>" +
-      '<div class="rfield"><span>' + esc(t("remindSound")) + "</span>" + remindPills("sound", "remindSound", [
-        { k: "sound", v: "default", l: t("soundDefault") }, { k: "sound", v: "chime", l: t("soundChime") }, { k: "sound", v: "bell", l: t("soundBell") }, { k: "sound", v: "soft", l: t("soundSoft") }, { k: "sound", v: "silent", l: t("soundSilent") }
-      ], sound) + "</div>" +
-      '<div class="rfield"><span>' + esc(t("remindVibrate")) + "</span>" + remindPills("vibrate", "remindVibrate", [{ k: "vibrate", v: "1", l: t("remindYes") }, { k: "vibrate", v: "0", l: t("remindNo") }], vibrate) + "</div>" +
-      '<div class="rfield"><span>' + esc(t("remindEarly")) + "</span>" + remindPills("early", "remindEarly", [
-        { k: "early", v: "none", l: t("earlyNone") }, { k: "early", v: "15m", l: t("early15") }, { k: "early", v: "1h", l: t("early1h") }, { k: "early", v: "1d", l: t("early1d") }
-      ], early) + "</div>" +
-      '<div class="racts"><button type="button" class="btn pri" data-s="save">' + esc(t("save")) + "</button>" +
-      (cur ? '<button type="button" class="btn" data-s="clear">' + esc(t("remindClear")) + "</button>" : "") +
-      '<button type="button" class="btn" data-s="x">' + esc(t("remindClose")) + "</button></div>" +
-      (window.ListifyNative ? "" : '<p class="rnote">' + esc(t("remindNative")) + "</p>");
-    sheet(html, function (a, w) {
-      var parts, dv, tv, next, focus;
-      if (a.indexOf("set:") === 0) {
-        parts = a.split(":");
-        [].forEach.call(w.querySelectorAll('[data-k="' + parts[1] + '"]'), function (b) {
-          b.setAttribute("aria-checked", b.getAttribute("data-v") === parts.slice(2).join(":") ? "true" : "false");
-        });
-        return;
-      }
-      if (a === "x") { closeSheet(); return; }
-      if (a === "clear") {
-        closeSheet();
-        if (items[id] && !items[id].deleted) { upd(id, { reminder: null }); changed(); }
-        return;
-      }
-      if (a !== "save") return;
-      dv = w.querySelector(".r-date").value;
-      tv = String(w.querySelector(".r-time").value || "").slice(0, 5);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(dv) || !/^\d{2}:\d{2}$/.test(tv)) {
-        focus = dv ? w.querySelector(".r-time") : w.querySelector(".r-date");
-        if (focus) focus.focus();
-        return;
-      }
-      next = {
-        at: dv + "T" + tv,
-        notify: remindPick(w, "notify", "1") !== "0",
-        sound: remindSound(remindPick(w, "sound", "default")),
-        vibrate: remindPick(w, "vibrate", "1") !== "0",
-        early: remindEarly(remindPick(w, "early", "none"))
-      };
-      closeSheet();
-      if (!items[id] || items[id].deleted) return;
-      upd(id, { reminder: next });
-      changed();
-    }, { immediate: true });
-  }
   function nameSheet(title, value, isNew, done, ph) {
     ph = ph || t("catPh");
     var w = sheet('<h3>' + esc(title) + '</h3><form class="sform" autocomplete="off"><input type="text" class="s-name" maxlength="40" enterkeyhint="done" value="' + esc(value || "") + '" placeholder="' + esc(ph) + '" aria-label="' + esc(ph) + '">' +
@@ -2481,7 +2338,6 @@
       var b = e.target.closest("[data-a]"); if (!b) return;
       var a = b.getAttribute("data-a");
       var li = b.closest("[data-id]"), id = li && li.getAttribute("data-id"), x = id && items[id]; if (!x) return;
-      if (a === "remind") { openReminder(id); return; }
       if (a === "move") { moveMenu(id); return; }
       if (a === "trash") { delWithUndo(id); return; }
       if (a === "ck") { toggleCk(id); changed(); return; }
@@ -2537,7 +2393,7 @@
         if (plan.dropCache) lsSet(cacheKey(uid), null); // pending changes stay in the cache and in the sign-out backup
       }
       if (!id && window.RGSyncStatus) RGSyncStatus.closeDeletion();
-      uid = id; editing = null; offline = false; syncErr = ""; failN = 0; holdBlocked = false; blockedCloud = null; uploadCut = false; nextTry = 0; overwriteOk = 0; remindSig = null; if (uid) keepPreupgrade(); loadLocal(); loadHistory(); render();
+      uid = id; editing = null; offline = false; syncErr = ""; failN = 0; holdBlocked = false; blockedCloud = null; uploadCut = false; nextTry = 0; overwriteOk = 0; if (uid) keepPreupgrade(); loadLocal(); loadHistory(); render();
       markUpdateReady();
       if (uid) {
         var offer = jparse(lsGet(cacheKey(uid) + "-signout"), null);

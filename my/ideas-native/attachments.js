@@ -1,4 +1,4 @@
-/* Private file attachments for live Listify (my/ideas/).
+/* Private file attachments for the native Listify copy (my/ideas-native/).
    Uses the same Appwrite session as RGAccount (cookies + X-Fallback-Cookies).
    Does not read or write list items. The app stores metadata on the item and syncs it
    with the normal myideas/items row. Every file is limited to the signed-in user. */
