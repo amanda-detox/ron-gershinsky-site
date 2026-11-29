@@ -6,7 +6,8 @@
    A confirmed file restore first saves the current lists as a version, then loads the file and syncs it as a deliberate overwrite. The file's own stamps stay as they are.
    Search filters and highlights the view only. It does not write, delete, or reorder lists or items.
    Listify (my/ideas/, formerly "Checklist") — private, per-user, synced through RGAccount.
-   Model: { v: 1, seeded: true, items: { <id>: { id, sec, text, note?, done, order, created, at, deleted?, seed?, mark? } } }
+   Model: { v: 1, seeded: true, items: { <id>: { id, sec, text, note?, done, order, created, at, deleted?, seed?, mark?, files? } } }
+     files is optional metadata only: [{ id, name, size, mime, at }]. The bytes stay in Appwrite Storage, private to this user.
      mark is "ok" (✓) or "no" (✕). One field, so the two marks replace each other; tapping the same mark again clears it.
      Since v8 every list is the same kind (title, short note, נבחר, free drag order). Records from older versions may still carry
      status / progress / prev / due / kind: they are kept untouched and only read to work out "selected" (see isSel).
@@ -41,7 +42,7 @@
   var KINDS = ["task", "idea", "goal"]; // old category kinds: still read and kept in the records, but every list now works the same
   var A = window.RGAccount, M = window.RGMy, t = M.t;
   var uid = null, items = {}, seeded = false, pending = false, busy = false, again = false, offline = false, lastT = 0, soonT = 0;
-  var editing = null, rendering = false;
+  var editing = null, rendering = false, fileBusy = {};
   var tab = lsGet("rg-myideas-tab-cur") || lsGet("rg-myideas-tab") || "ideas", doneOpen = {};
   /* 3 list pickers (Ron 31.10): each list record may carry grp 2 or 3; no grp = picker 1, so old data stays in picker 1.
      menuG = the picker whose menu is open; the last list chosen in each picker is kept on this device. */
@@ -1060,12 +1061,31 @@
   /* title fields are textareas that wrap and grow to fit the whole text (Enter still saves; newlines are never stored) */
   function grow(el) { el.style.height = "auto"; el.style.height = (el.scrollHeight + 4) + "px"; }
   function growAll() { document.querySelectorAll("textarea.grow").forEach(grow); }
+  function filesApi() { return window.RGListifyFiles || null; }
+  function filesOf(x) {
+    var F = filesApi();
+    return F && F.normalize ? F.normalize(x && x.files) : [];
+  }
+  function fileChips(x) {
+    return filesOf(x).map(function (f) {
+      return '<div class="frow"><button type="button" class="fchip" data-a="fopen" data-fid="' + esc(f.id) + '" aria-label="' + esc("פתיחת " + f.name) + '"><span class="fn">' + esc(f.name) + '</span></button>' +
+        '<button type="button" class="fchipx" data-a="fdel" data-fid="' + esc(f.id) + '" aria-label="' + esc("הסרת " + f.name) + '">✕</button></div>';
+    }).join("");
+  }
+  function fileBlock(x) {
+    var F = filesApi(), busy = fileBusy[x.id] || "", chips = fileChips(x);
+    return '<div class="ffiles">' + (chips ? '<div class="fchips">' + chips + "</div>" : "") +
+      '<p class="fstat" role="status"' + (busy ? "" : " hidden") + ">" + esc(busy) + "</p>" +
+      '<label class="fatt"' + (busy ? ' aria-disabled="true"' : "") + ">📎 צרף קובץ" +
+      '<input type="file" class="finput" multiple' + (busy ? " disabled" : "") + "></label></div>";
+  }
   function editor(x) {
     return '<div class="ed" data-ed="' + esc(x.id) + '">' +
       '<textarea class="e-text grow" rows="1" maxlength="200" enterkeyhint="done" placeholder="' + esc(t("phTitle")) + '" aria-label="' + esc(t("phTitle")) + '">' + esc(label(x)) + '</textarea>' +
       '<textarea class="e-note" maxlength="' + NOTE_MAX + '" placeholder="' + esc(t("phNote")) + '" aria-label="' + esc(t("phNote")) + '">' + esc(x.note || "") + "</textarea>" +
       '<p class="notemax" hidden></p>' +
       '<input type="text" class="e-price" inputmode="decimal" maxlength="10" placeholder="' + esc(t("priceLabel")) + '" aria-label="' + esc(t("priceLabel")) + '" value="' + (typeof x.price === "number" ? esc(String(x.price)) : "") + '">' +
+      fileBlock(x) +
       '<div class="row"><button type="button" class="btn pri" data-a="save">' + esc(t("save")) + '</button><button type="button" class="btn" data-a="cancel">' + esc(t("cancel")) +
       '</button><button type="button" class="btn dng" data-a="del">' + esc(t("del")) + "</button></div></div>";
   }
@@ -1147,8 +1167,8 @@
   }
   function row(x) { // ☰ on every item, open and selected (same look and place as Purchasify)
     if (editing === x.id) return '<li data-id="' + esc(x.id) + '">' + editor(x) + "</li>";
-    var sel = isSel(x), n = label(x), g = x.mark === "no" ? "no" : showingOk(x) ? "ok" : "";
-    var cls = (sel ? "done" : (showC && x.ck) ? "ckd" : ""); if (g) cls = (cls ? cls + " " : "") + "mk-" + g; if (x.note) cls = (cls ? cls + " " : "") + "has-note";
+    var sel = isSel(x), n = label(x), g = x.mark === "no" ? "no" : showingOk(x) ? "ok" : "", chips = fileChips(x);
+    var cls = (sel ? "done" : (showC && x.ck) ? "ckd" : ""); if (g) cls = (cls ? cls + " " : "") + "mk-" + g; if (x.note) cls = (cls ? cls + " " : "") + "has-note"; if (chips) cls = (cls ? cls + " " : "") + "has-files";
     var box = '<button type="button" class="ckbox' + (g ? " on-" + g : "") + '" data-a="ck" role="checkbox" aria-checked="' + (g === "ok" ? "true" : "false") + '" aria-label="' + esc((g === "no" ? t("markNo") : g === "ok" ? t("markOk") : t("check")) + ": " + n) + '">' + (g === "ok" ? "✓" : g === "no" ? "✕" : "") + "</button>";
     return '<li data-id="' + esc(x.id) + '"' + (cls ? ' class="' + cls + '"' : "") + '>' +
       '<span class="handle ihandle" title="' + esc(t("dragItem")) + '" aria-label="' + esc(t("dragItem") + ": " + n) + '">☰</span>' +
@@ -1157,6 +1177,7 @@
       (x.note ? '<button type="button" class="notetog' + (noteHidden(x.id) ? "" : " on") + '" data-a="note" aria-pressed="' + (noteHidden(x.id) ? "false" : "true") + '" aria-label="' + esc(t("noteToggle")) + '">i</button>' : "") +
       (showP ? '<input class="pin" data-price="' + esc(x.id) + '" type="text" inputmode="decimal" maxlength="10" enterkeyhint="done" autocomplete="off" placeholder="₪" value="' + (typeof x.price === "number" ? esc(String(x.price)) : "") + '" aria-label="' + esc(t("priceLabel") + ": " + n) + '">' : "") +
       (x.note ? '<span class="note' + (noteFolded(x) ? " note-off" : "") + '" data-a="edit">' + hi(x.note) + "</span>" : "") +
+      (chips ? '<div class="fchips">' + chips + "</div>" : "") +
       "</li>"; // swipe right deletes, swipe left moves (no row icons, so the text gets the room)
   }
   var addOpen = false, searchOpen = false;
@@ -1286,6 +1307,68 @@
     toast(t("deleted").replace("{x}", label(keep)), function () { keep.at = now(); put(keep); changed(); });
   }
   function askDel(id) { delWithUndo(id); }
+
+  /* File bytes live in Appwrite Storage. The item keeps only { id, name, size, mime, at },
+     so the normal items sync still merges the whole list and does not drop other items. */
+  function dropFile(id, fid) {
+    var x = items[id]; if (!x || x.deleted) return;
+    var next = filesOf(x).filter(function (m) { return m.id !== fid; });
+    upd(id, { files: next.length ? next : null });
+    changed();
+  }
+  function queueFiles(id, list) {
+    var F = filesApi(); if (!F || !items[id] || items[id].deleted) return;
+    var why = F.blockReason ? F.blockReason() : "";
+    if (why) { toast(why); return; }
+    var room = F.MAX_N - filesOf(items[id]).length, ok = [], i, f;
+    for (i = 0; i < list.length; i++) {
+      f = list[i];
+      if (!f || typeof f.size !== "number") continue;
+      if (f.size > F.MAX) { toast(F.MSG.tooBig); continue; }
+      if (ok.length >= room) { toast(F.MSG.tooMany); break; }
+      ok.push(f);
+    }
+    if (!ok.length) return;
+    fileBusy[id] = F.MSG.uploading;
+    /* Paint after this change event returns, so the file input is not replaced mid-pick. */
+    setTimeout(function () { if (fileBusy[id]) render(); }, 0);
+    i = 0;
+    function step() {
+      if (!items[id] || items[id].deleted || i >= ok.length) { delete fileBusy[id]; render(); return; }
+      F.upload(ok[i++]).then(function (meta) {
+        var x = items[id];
+        if (!x || x.deleted || !meta) return;
+        var cur = filesOf(x);
+        if (cur.some(function (c) { return c.id === meta.id; }) || cur.length >= F.MAX_N) return;
+        var next = cur.slice(); next.push(meta);
+        upd(id, { files: next });
+        changed();
+      }, function (err) {
+        toast((err && err.message) || (F.MSG && F.MSG.upFail) || "");
+      }).then(step, step);
+    }
+    step();
+  }
+  function openAttached(id, fid) {
+    var F = filesApi(), x = items[id]; if (!F || !x) return;
+    var meta = filesOf(x).filter(function (m) { return m.id === fid; })[0];
+    if (!meta) return;
+    var why = F.blockReason ? F.blockReason() : "";
+    if (why) { toast(why); return; }
+    F.open(meta).catch(function (err) { toast((err && err.message) || F.MSG.openFail); });
+  }
+  function removeAttached(id, fid) {
+    var F = filesApi(), x = items[id]; if (!F || !x) return;
+    var meta = filesOf(x).filter(function (m) { return m.id === fid; })[0];
+    if (!meta) return;
+    var why = F.blockReason ? F.blockReason() : "";
+    if (why) { toast(why); return; }
+    if (!window.confirm("למחוק את הקובץ „" + meta.name + "”?")) return;
+    F.remove(meta.id).then(function () { dropFile(id, fid); }, function (err) {
+      if (err && err.status === 404) { dropFile(id, fid); return; }
+      toast((err && err.message) || F.MSG.delFail);
+    });
+  }
 
   /* ---------- sheets (bottom panels) ---------- */
   function sheet(html, onClick, opts) {
@@ -1789,8 +1872,8 @@
       idrag = { li: li, id: li.getAttribute("data-id"), x: e.clientX, y: e.clientY, pid: e.pointerId, type: e.pointerType, lifted: false, t: Date.now(), axis: "", fromHandle: !!fromHandle, fromText: e.pointerType === "mouse" && !!e.target.closest(".txt,.note,input,textarea"), cap: e.target && e.target.setPointerCapture ? e.target : li, scroller: sc, scrollTop: sc.scrollTop, winY: window.scrollY, _dx: 0, _dy: 0 };
     }
     main.addEventListener("pointerdown", function (e) {
-      var li = e.target.closest(".list > li[data-id]"); if (!li || li.querySelector(".ed") || editing) return;
-      if (e.target.closest(".notetog")) return;
+      var li = e.target.closest(".list > li[data-id]");       if (!li || li.querySelector(".ed") || editing) return;
+      if (e.target.closest(".notetog, .fchip, .fchipx")) return;
       if (e.pointerType === "mouse" && e.button !== 0) return;
       var h = e.target.closest(".ihandle");
       if (h) { // ☰: horizontal = swipe, vertical = reorder.
@@ -2237,9 +2320,22 @@
     window.addEventListener("resize", growAll);
     main.addEventListener("input", function (e) { if (e.target.getAttribute && e.target.getAttribute("data-price")) { e.target.classList.remove("bad"); sumNow(); } });
     main.addEventListener("toggle", function (e) { if (e.target.classList && e.target.classList.contains("donebox")) doneOpen[e.target.getAttribute("data-sec")] = e.target.open; }, true);
+    main.addEventListener("change", function (e) {
+      var inp = e.target;
+      if (!inp || !inp.classList || !inp.classList.contains("finput")) return;
+      var li = inp.closest && inp.closest("[data-id]");
+      var id = li && li.getAttribute("data-id");
+      var picked = inp.files ? [].slice.call(inp.files) : [];
+      inp.value = "";
+      if (id && picked.length) queueFiles(id, picked);
+    });
     main.addEventListener("click", function (e) {
       if (e.target.closest && e.target.closest("[data-addx]")) { e.preventDefault(); addOpen = false; render(); return; }
       if (noClick && e.target.closest(".list")) { noClick = false; e.preventDefault(); return; }
+      if (e.target.closest && e.target.closest(".fatt")) {
+        var why = filesApi() && filesApi().blockReason && filesApi().blockReason();
+        if (why) { e.preventDefault(); toast(why); return; }
+      }
       var b = e.target.closest("[data-a]"); if (!b) return;
       var a = b.getAttribute("data-a");
       var li = b.closest("[data-id]"), id = li && li.getAttribute("data-id"), x = id && items[id]; if (!x) return;
@@ -2247,6 +2343,8 @@
       if (a === "trash") { delWithUndo(id); return; }
       if (a === "ck") { toggleCk(id); changed(); return; }
       if (a === "note") { toggleItemNote(id); return; }
+      if (a === "fopen") { openAttached(id, b.getAttribute("data-fid")); return; }
+      if (a === "fdel") { removeAttached(id, b.getAttribute("data-fid")); return; }
       if (a === "edit") { editing = id; render(); }
       else if (a === "save") saveEdit(id);
       else if (a === "cancel") { editing = null; render(); }
