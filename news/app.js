@@ -322,6 +322,13 @@
     $("chip-prev").setAttribute("aria-label", t().prev); $("chip-next").setAttribute("aria-label", t().next);
     renderSwatches();
     applyTheme();
+    paintBuild();
+  }
+
+  function paintBuild() {
+    var el = $("build");
+    var name = (typeof RG_NEWS_CACHE === "string") ? RG_NEWS_CACHE : "";
+    if (el) el.textContent = name.indexOf("rg-") === 0 ? name.slice(3) : name;
   }
 
   function renderStatus() {
