@@ -137,15 +137,15 @@ async function main() {
     await signPage.route("https://fra.cloud.appwrite.io/**", function (route) { route.abort(); });
     await signPage.addInitScript(userScript(cacheScript("QA-UNSYNCED", Date.now(), true)));
     await signPage.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
-    await signPage.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-v67"; });
-    check(true, "the on-screen label shows myideas-v67");
+    await signPage.waitForFunction(function () { return document.getElementById("build") && document.getElementById("build").textContent === "myideas-v68"; });
+    check(true, "the on-screen label shows myideas-v68");
     var srcs = await signPage.evaluate(function () {
       return Array.prototype.map.call(document.scripts, function (s) { return s.src || ""; }).join("\n");
     });
-    check(srcs.indexOf("app.js?v=65") !== -1 && srcs.indexOf("attachments.js?v=1") !== -1 && srcs.indexOf("version.js?v=10") !== -1 && srcs.indexOf("rg-sync-status.js?v=9") !== -1 && srcs.indexOf("shared/rg-account.js") !== -1 && srcs.indexOf("sandbox-shared") === -1, "the page loads the bumped scripts");
+    check(srcs.indexOf("app.js?v=66") !== -1 && srcs.indexOf("attachments.js?v=1") !== -1 && srcs.indexOf("version.js?v=11") !== -1 && srcs.indexOf("rg-sync-status.js?v=9") !== -1 && srcs.indexOf("shared/rg-account.js") !== -1 && srcs.indexOf("sandbox-shared") === -1, "the page loads the bumped scripts");
     await signPage.evaluate(function () { document.getElementById("build").textContent = "rg-myideas-v8"; });
     await signPage.evaluate(function () { window.dispatchEvent(new Event("online")); });
-    await signPage.waitForFunction(function () { return document.getElementById("build").textContent === "myideas-v67"; });
+    await signPage.waitForFunction(function () { return document.getElementById("build").textContent === "myideas-v68"; });
     check(true, "the running script rewrites a stale v8 label");
     await sign.setOffline(true);
     await signPage.click("#menu-btn");
@@ -1022,6 +1022,129 @@ async function main() {
     check(ordErr.length === 0, "category reorder runs without a script error");
     if (ordErr.length) console.error(ordErr.join(" | "));
     await ord.close();
+
+    var sumStore = {};
+    var sumCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+    var sumPage = await sumCtx.newPage();
+    var sumErr = [];
+    var sumConsole = [];
+    sumPage.on("pageerror", function (err) { sumErr.push(String(err)); });
+    sumPage.on("console", function (msg) { if (msg.type() === "error") sumConsole.push(msg.text()); });
+    await installCloud(sumPage, sumStore);
+    var sumDoc = {
+      items: {
+        a: { id: "a", sec: "ideas", text: "אלפא", price: 2, mark: "ok", done: false, order: 1, created: 1000, at: 1000 },
+        b: { id: "b", sec: "ideas", text: "ביתא", price: 2, mark: "ok", done: false, order: 2, created: 1000, at: 1000 },
+        c: { id: "c", sec: "ideas", text: "עשירית", price: 0.1, mark: "ok", done: false, order: 3, created: 1000, at: 1000 },
+        d: { id: "d", sec: "ideas", text: "שלוש", price: 0.3, mark: "ok", done: false, order: 4, created: 1000, at: 1000 },
+        e: { id: "e", sec: "ideas", text: "פתוח", price: 0.8, done: false, order: 5, created: 1000, at: 1000 },
+        x: { id: "x", sec: "ideas", text: "איקס", price: 7, mark: "no", done: true, order: 6, created: 1000, at: 1000 },
+        t1: { id: "t1", sec: "tasks", text: "משימה", price: 9, mark: "ok", done: false, order: 1, created: 1000, at: 1000 }
+      },
+      pending: false,
+      seeded: true
+    };
+    await sumPage.addInitScript(userScript(
+      "localStorage.setItem('rg-myideas-tab-cur','ideas');" +
+      "localStorage.setItem('rg-myideas-v1:" + UID + "'," + JSON.stringify(JSON.stringify(sumDoc)) + ");"
+    ));
+    await sumPage.goto("http://127.0.0.1:" + PORT + "/my/ideas/", { waitUntil: "domcontentloaded" });
+    function sumPair() {
+      return sumPage.evaluate(function () {
+        var el = document.getElementById("sum");
+        if (!el || el.hidden) return null;
+        var b = el.querySelectorAll("b");
+        if (b.length < 2) return null;
+        function num(s) { return String(s || "").replace(/[^\d.]/g, ""); }
+        return { total: num(b[0].textContent), sel: num(b[1].textContent), text: (el.textContent || "").replace(/\s+/g, " ").trim() };
+      });
+    }
+    async function waitSums(total, sel) {
+      await sumPage.waitForFunction(function (want) {
+        var el = document.getElementById("sum");
+        if (!el || el.hidden) return false;
+        var b = el.querySelectorAll("b");
+        if (b.length < 2) return false;
+        function num(s) { return String(s || "").replace(/[^\d.]/g, ""); }
+        return num(b[0].textContent) === want.total && num(b[1].textContent) === want.sel;
+      }, { total: total, sel: sel });
+      return sumPair();
+    }
+    var first = await waitSums("12.2", "4.4");
+    check(first.sel === "4.4" && first.total === "12.2" && first.text.indexOf("נבחר") !== -1 && first.text.indexOf("4.399") === -1, "yellow checks 2, 2, 0.1, 0.3 sum to נבחר 4.4; the ✕ and the old done flag stay out (" + first.text + ")");
+    check(await sumPage.locator("li", { hasText: "אלפא" }).locator(".ckbox").innerText() === "✓", "a marked item shows the yellow check");
+    check((await sumPage.locator("li", { hasText: "פתוח" }).locator(".ckbox").innerText()).trim() === "", "an unmarked item is not checked");
+    await sumPage.screenshot({ path: "/opt/cursor/artifacts/listify-selected-sum-390.png" });
+    await sumPage.locator("li", { hasText: "שלוש" }).locator(".ckbox").click();
+    var unchecked = await waitSums("12.2", "4.1");
+    check(unchecked.sel === "4.1" && unchecked.total === "12.2", "unchecking 0.3 drops נבחר to 4.1 (" + unchecked.text + ")");
+    await sumPage.locator("li", { hasText: "שלוש" }).locator(".ckbox").click();
+    var rechecked = await waitSums("12.2", "4.4");
+    check(rechecked.sel === "4.4", "checking 0.3 again restores נבחר 4.4 (" + rechecked.text + ")");
+    var alpha = sumPage.locator("li", { hasText: "אלפא" }).locator("input.pin");
+    await alpha.fill("3");
+    var typed = await waitSums("13.2", "5.4");
+    check(typed.sel === "5.4" && typed.total === "13.2", "editing a checked price updates נבחר before it is saved (" + typed.text + ")");
+    await alpha.press("Enter");
+    var savedPrice = await waitSums("13.2", "5.4");
+    check(savedPrice.sel === "5.4", "the checked price stays in נבחר after Enter (" + savedPrice.text + ")");
+    await sumPage.click("#picker");
+    await sumPage.waitForSelector("#pmenu:not([hidden])");
+    await sumPage.click('[data-pick="tasks"]');
+    var tasksSum = await waitSums("9", "9");
+    check(tasksSum.sel === "9" && tasksSum.total === "9", "switching lists shows that list's נבחר (" + tasksSum.text + ")");
+    await sumPage.click("#picker");
+    await sumPage.waitForSelector("#pmenu:not([hidden])");
+    await sumPage.click('[data-pick="ideas"]');
+    var backSum = await waitSums("13.2", "5.4");
+    check(backSum.sel === "5.4" && backSum.total === "13.2", "switching back restores the ideas נבחר (" + backSum.text + ")");
+    await sumPage.click("#menu-btn");
+    await sumPage.click("#menu-add");
+    await sumPage.locator('.addform textarea[name="text"]').waitFor();
+    await sumPage.locator('.addform textarea[name="text"]').fill("נוסף");
+    await sumPage.locator('.addform input[name="price"]').fill("1");
+    await sumPage.locator('.addform button[type="submit"]').click();
+    var added = await waitSums("14.2", "5.4");
+    check(added.total === "14.2" && added.sel === "5.4", "a new unchecked item raises only the total (" + added.text + ")");
+    await sumPage.locator("li", { hasText: "נוסף" }).locator(".ckbox").click();
+    var addedOn = await waitSums("14.2", "6.4");
+    check(addedOn.sel === "6.4", "checking the new item adds its price to נבחר (" + addedOn.text + ")");
+    await sumPage.locator("li", { hasText: "נוסף" }).locator(".body").click();
+    await sumPage.locator('[data-ed] [data-a="del"]').click();
+    var deleted = await waitSums("13.2", "5.4");
+    check(deleted.total === "13.2" && deleted.sel === "5.4", "deleting the checked item removes its price from both sums (" + deleted.text + ")");
+    var openRow = sumPage.locator("li", { hasText: "פתוח" });
+    await openRow.scrollIntoViewIfNeeded();
+    var openBox = await openRow.boundingBox();
+    var startX = openBox.x + openBox.width * 0.72;
+    var startY = openBox.y + openBox.height / 2;
+    await sumPage.mouse.move(startX, startY);
+    await sumPage.mouse.down();
+    await sumPage.mouse.move(startX - openBox.width * 0.6, startY, { steps: 18 });
+    await sumPage.mouse.up();
+    await sumPage.waitForSelector("#sheet [data-s='to:tasks']");
+    await sumPage.waitForTimeout(600);
+    await sumPage.click("#sheet [data-s='to:tasks']");
+    var moved = await waitSums("12.4", "5.4");
+    check(moved.total === "12.4" && moved.sel === "5.4", "moving an unchecked item off the list drops only the total (" + moved.text + ")");
+    await sumPage.click("#picker");
+    await sumPage.waitForSelector("#pmenu:not([hidden])");
+    await sumPage.click('[data-pick="tasks"]');
+    var movedThere = await waitSums("9.8", "9");
+    check(movedThere.total === "9.8" && movedThere.sel === "9", "the moved item is in the other list and is not counted as נבחר (" + movedThere.text + ")");
+    await sumPage.click("#picker");
+    await sumPage.click('[data-pick="ideas"]');
+    await waitSums("12.4", "5.4");
+    var names = ["אלפא", "ביתא", "עשירית", "שלוש"];
+    var ni;
+    for (ni = 0; ni < names.length; ni++) await sumPage.locator("li", { hasText: names[ni] }).locator(".ckbox").click();
+    var none = await waitSums("12.4", "0");
+    check(none.sel === "0" && none.total === "12.4", "נבחר is 0 when nothing is checked (" + none.text + ")");
+    check(sumErr.length === 0, "the selected-sum page runs without a script error");
+    if (sumErr.length) console.error(sumErr.join(" | "));
+    var sumNoise = sumConsole.filter(function (t) { return t.indexOf("Failed to load resource") === -1; });
+    check(sumNoise.length === 0, "the selected-sum page has no console error" + (sumNoise.length ? " (" + sumNoise.join(" | ") + ")" : ""));
+    await sumCtx.close();
   } finally {
     await browser.close();
     server.close();
