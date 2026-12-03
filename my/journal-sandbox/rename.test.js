@@ -167,7 +167,7 @@ boot().then(function (ctx) {
   assert(sw.indexOf('CACHE = "rg-sbx-journal-v2"') !== -1 && sw.indexOf("strings.js?v=2") !== -1 && sw.indexOf("app.js?v=2") !== -1, "the sandbox service worker cache is v2");
   assert(sw.indexOf("rg-store.js?v=1") !== -1 && sw.indexOf("bookmarks.js?v=1") !== -1, "unchanged sandbox scripts keep their query");
   assert(html.indexOf("min-height: 44px") !== -1, "the rename controls ask for a 44px target");
-  assert(live.indexOf('RGStore("myjournal"') !== -1 && live.indexOf("prompt(") !== -1, "the live journal file still has its own prompt rename");
+  assert(live.indexOf('RGStore("myjournal"') !== -1 && live.indexOf("function setTopicOrder") !== -1 && live.indexOf("function deleteTopic") !== -1, "the live journal keeps its store and edits topics in place");
   var diff = child.execSync("git diff --name-only -- my/journal shared my/apps.js index.html sw.js auth yomanli yomanli-sandbox", { cwd: path.join(dir, "../.."), encoding: "utf8" });
   assert(diff.trim() === "", "live journal, public journal, shared files, and the root shell are unchanged");
   if (failed) { console.error(failed + " failed"); process.exit(1); }

@@ -18,7 +18,11 @@
   var view = lsGet("rg-myjournal-view") === "topic" ? "topic" : "day";
   var statOpen = lsGet("rg-myjournal-stat") !== "0";
   var filt = "", q = "", editId = null, msg = "", deferred = false, pickTopic = lsGet("rg-myjournal-topic") || "";
-  var S = RGStore("myjournal", { onChange: function () { render(); }, onStatus: setStatus, busy: typing });
+  /* Topic editor, same menu as Listify's categories: ⋮ then סידור / שינוי שם / מחיקה, ▲▼ and ☰, ＋ to add.
+     Order is a pos field on the topic item (the same items row). No new storage key. */
+  var catOpen = false, bmOpt = null, bmMove = false, bmSort = null, noClick = false, quiet = 0;
+  var BUILD = "rg-myjournal-v20";
+  var S = RGStore("myjournal", { onChange: function () { if (!quiet) render(); }, onStatus: setStatus, busy: typing });
   function typing() { var a = document.activeElement; return !!(a && a.closest && a.closest("#panels") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
   function applyStatChrome() {
     var slot = document.querySelector(".syncslot"), s = $("status"), b = slot && slot.querySelector(".synctog"), peek = slot && slot.querySelector(".syncpeek");
@@ -52,7 +56,18 @@
     applyStatChrome();
   }
 
-  function topics() { return S.list("topic").sort(function (a, b) { return String(a.name).localeCompare(String(b.name), loc()); }); }
+  /* Topics with no pos stay in name order, which is how they were listed before reorder existed.
+     After a reorder every topic has pos, and that order syncs with the topic record. */
+  function topicRank(x) { return x && typeof x.pos === "number" ? x.pos : 1e15; }
+  function topics() {
+    return S.list("topic").sort(function (a, b) {
+      var d = topicRank(a) - topicRank(b);
+      if (d) return d;
+      var c = String(a.name).localeCompare(String(b.name), loc());
+      if (c) return c;
+      return (a.created || 0) - (b.created || 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    });
+  }
   function topicName(id) { var x = id && S.get(id); return x && x.kind === "topic" ? x.name : t("noTopic"); }
   function entries() { return S.list("entry").sort(function (a, b) { return b.created - a.created; }); }
   function dayLabel(k) {
@@ -109,7 +124,14 @@
       if (!(k in idx)) { idx[k] = groups.length; groups.push({ k: k, items: [] }); }
       groups[idx[k]].items.push(x);
     });
-    if (view === "topic") groups.sort(function (a, b) { if (a.k === "__none") return 1; if (b.k === "__none") return -1; return topicName(a.k).localeCompare(topicName(b.k), loc()); });
+    if (view === "topic") {
+      var order = topics().map(function (x) { return x.id; });
+      groups.sort(function (a, b) {
+        if (a.k === "__none") return 1; if (b.k === "__none") return -1;
+        var ia = order.indexOf(a.k), ib = order.indexOf(b.k);
+        return (ia < 0 ? 1e15 : ia) - (ib < 0 ? 1e15 : ib);
+      });
+    }
     groups.forEach(function (g) {
       var lab = view === "day" ? dayLabel(g.k) : (g.k === "__none" ? t("noTopic") : topicName(g.k));
       h += '<div class="day">' + esc(lab) + " · " + g.items.length + '</div><ul class="list">' + g.items.map(function (x) { return entryLi(x, view === "day"); }).join("") + "</ul>";
@@ -117,32 +139,49 @@
     return h + "</section>";
   }
   function panelTopics() {
-    var tp = topics(), cnt = {};
-    S.list("entry").forEach(function (x) { if (x.topic) cnt[x.topic] = (cnt[x.topic] || 0) + 1; });
-    var h = '<section class="card sec"><details class="jtopics"><summary><h2>' + esc(t("topicsTitle")) + " (" + tp.length + ")</h2></summary>" +
-      '<form data-form="t" class="row2"><input class="inp" name="name" maxlength="60" placeholder="' + esc(t("phTopic")) + '"><button class="btn pri" type="submit">' + esc(t("add")) + "</button></form>";
-    if (!tp.length) h += '<p class="empty">' + esc(t("noTopics")) + "</p>";
-    else h += '<ul class="list">' + tp.map(function (x) {
-      return '<li><span class="grow">' + esc(x.name) + '<span class="meta">' + (cnt[x.id] || 0) + " " + esc(t("entriesN")) + '</span></span><button class="btn sm" type="button" data-a="ren" data-id="' + esc(x.id) + '">✎</button><button class="btn sm dng" type="button" data-a="delT" data-id="' + esc(x.id) + '" aria-label="' + esc(t("del")) + '">🗑</button></li>';
-    }).join("") + "</ul>";
-    return h + '<div class="btns"><button class="btn sm" type="button" data-a="export">⬇ ' + esc(t("export")) + "</button></div></details></section>";
+    var tp = topics(), label = filt && S.get(filt) ? topicName(filt) : t("allTopics");
+    return '<section class="card sec"><details class="jtopics"><summary><h2>' + esc(t("topicsTitle")) + " (" + tp.length + ")</h2></summary>" +
+      '<div class="listbar jcatbar" id="boxbar">' +
+      '<button type="button" class="picker boxpick' + (tp.length ? "" : " empty") + '" id="box-picker" aria-haspopup="listbox" aria-expanded="' + (catOpen ? "true" : "false") + '" aria-controls="bmenu" aria-label="' + esc(t("catLabel") + ": " + label) + '">' +
+      '<span class="pname" id="box-name">' + esc(label) + '</span>' +
+      '<span class="pchev" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>' +
+      '<div class="pmenu" id="bmenu" role="listbox"' + (catOpen ? "" : " hidden") + "></div></div>" +
+      '<div class="btns"><button class="btn sm" type="button" data-a="export">⬇ ' + esc(t("export")) + "</button></div></details></section>";
   }
 
+  function paintBuild() {
+    var el = $("build");
+    if (el) el.textContent = BUILD.indexOf("rg-") === 0 ? BUILD.slice(3) : BUILD;
+  }
   function render(force) {
+    paintBuild();
     var panels = $("panels"); if (!panels) return;
     if (!S.uid()) { panels.innerHTML = ""; setStatus(); return; }
+    if (bmSort) { setStatus(); return; }
     if (!force && typing()) { deferred = true; setStatus(); return; }
     deferred = false;
     var keep = {}; panels.querySelectorAll("form [name]").forEach(function (i) { keep[i.closest("form").getAttribute("data-form") + "/" + i.name] = i.value; });
-    var open = !!panels.querySelector("details.jtopics[open]");
+    var open = catOpen || bmMove || !!panels.querySelector("details.jtopics[open]");
+    var st = 0, menu = $("bmenu"), list = menu && menu.querySelector(".pm-list");
+    if (list) st = list.scrollTop;
     panels.innerHTML = panelWrite() + panelList() + panelTopics();
     panels.querySelectorAll("form [name]").forEach(function (i) { var v = keep[i.closest("form").getAttribute("data-form") + "/" + i.name]; if (v && i.tagName !== "SELECT") i.value = v; });
-    if (open) panels.querySelector("details.jtopics").open = true;
+    if (open) { var det = panels.querySelector("details.jtopics"); if (det) det.open = true; }
+    fillCatMenu();
+    var ul = $("bmenu") && $("bmenu").querySelector(".pm-list"); if (ul) ul.scrollTop = st;
     newRow(); setStatus();
   }
   function newRow() { var s = $("panels").querySelector('[data-a="pick"]'), r = $("newTopicRow"); if (s && r) r.classList.toggle("hidden", s.value !== "__new"); }
   function findTopic(name) { var n = name.toLowerCase(); return topics().filter(function (x) { return String(x.name).toLowerCase() === n; })[0]; }
-  function addTopic(name) { name = clean(name, 60); if (!name) return ""; var ex = findTopic(name); return ex ? ex.id : S.add({ kind: "topic", name: name }); }
+  function addTopic(name) {
+    name = clean(name, 60); if (!name) return "";
+    var ex = findTopic(name); if (ex) return ex.id;
+    var list = S.list("topic"), obj = { kind: "topic", name: name };
+    if (list.some(function (x) { return typeof x.pos === "number"; })) {
+      obj.pos = list.reduce(function (m, x) { return Math.max(m, typeof x.pos === "number" ? x.pos : -1); }, -1) + 1;
+    }
+    return S.add(obj);
+  }
 
   function exportJson() {
     var data = { app: "Journalify", exported: new Date().toISOString(), topics: topics().map(function (x) { return { id: x.id, name: x.name }; }),
@@ -151,6 +190,195 @@
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
     a.download = "journalify-" + dayKey() + ".json"; document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  /* Same reorder gesture as Listify: the lifted row follows the finger and the others slide aside. */
+  function makeSorter(rows, el, y0, box) {
+    function sy() { return box ? box.scrollTop : (window.scrollY || window.pageYOffset || 0); }
+    var s0 = sy(), from = rows.indexOf(el), to = from, n = rows.length, lastY = y0, raf = 0, alive = true;
+    var info = rows.map(function (r) { var b = r.getBoundingClientRect(); return { el: r, top: b.top + s0, h: b.height }; });
+    var gap = from < n - 1 ? info[from + 1].top - info[from].top : from > 0 ? info[from].top - info[from - 1].top - info[from - 1].h + info[from].h : info[from].h;
+    rows.forEach(function (r) { if (r !== el) r.style.transition = "transform .16s ease"; });
+    el.style.transition = "none"; el.classList.add("sorting");
+    function place() {
+      var dy = lastY + sy() - (y0 + s0), c = info[from].top + info[from].h / 2 + dy, i;
+      el.style.transform = "translateY(" + dy + "px)";
+      to = from;
+      for (i = 0; i < from; i++) if (c < info[i].top + info[i].h / 2) { to = i; break; }
+      for (i = n - 1; i > from; i--) if (c > info[i].top + info[i].h / 2) { to = i; break; }
+      info.forEach(function (o, k) {
+        if (k === from) return;
+        var sh = (from < to && k > from && k <= to) ? -gap : (to < from && k >= to && k < from) ? gap : 0;
+        o.el.style.transform = sh ? "translateY(" + sh + "px)" : "";
+      });
+    }
+    function tick() {
+      if (!alive) return;
+      var top, bot, z = 70, sp = 0;
+      if (box) { var r = box.getBoundingClientRect(); top = r.top; bot = r.bottom; z = Math.min(56, r.height / 4); } else { top = 0; bot = window.innerHeight; }
+      if (lastY < top + z) sp = -Math.ceil((top + z - lastY) / 4); else if (lastY > bot - z) sp = Math.ceil((lastY - (bot - z)) / 4);
+      if (sp) { var b = sy(); if (box) box.scrollTop += sp; else window.scrollBy(0, sp); if (sy() !== b) place(); }
+      raf = requestAnimationFrame(tick);
+    }
+    raf = requestAnimationFrame(tick);
+    return {
+      move: function (y) { lastY = y; place(); },
+      end: function () {
+        alive = false; cancelAnimationFrame(raf);
+        rows.forEach(function (r) { r.style.transition = "none"; r.style.transform = ""; r.classList.remove("sorting"); });
+        setTimeout(function () { rows.forEach(function (r) { r.style.transition = ""; }); }, 0);
+        var out = rows.slice(); out.splice(to, 0, out.splice(from, 1)[0]);
+        return { order: out, moved: to !== from };
+      }
+    };
+  }
+  function closeSheet() { var w = $("sheet"); if (!w) return; w.parentNode.removeChild(w); }
+  function sheet(html, onClick) {
+    closeSheet();
+    var w = document.createElement("div"); w.className = "sheetwrap"; w.id = "sheet";
+    w.innerHTML = '<div class="sheet card" role="dialog" aria-modal="true">' + html + "</div>";
+    document.body.appendChild(w);
+    var opened = Date.now();
+    w.addEventListener("click", function (e) {
+      if (e.target !== w) { var b = e.target.closest("[data-s]"); if (b) onClick(b.getAttribute("data-s")); return; }
+      if (Date.now() - opened < 450) return;
+      closeSheet();
+    });
+    w.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
+    var f = w.querySelector("input") || w.querySelector("button");
+    if (f) setTimeout(function () { f.focus(); if (f.select) f.select(); }, 30);
+    return w;
+  }
+  function nameSheet(title, value, isNew, done, ph) {
+    ph = ph || t("catPh");
+    var w = sheet('<h3>' + esc(title) + '</h3><form class="sform" autocomplete="off"><input type="text" class="s-name" maxlength="60" enterkeyhint="done" value="' + esc(value || "") + '" placeholder="' + esc(ph) + '" aria-label="' + esc(ph) + '">' +
+      '<div class="row"><button type="submit" class="btn pri">' + esc(t(isNew ? "create" : "saveName")) + '</button><button type="button" class="btn" data-s="x">' + esc(t("cancel")) + "</button></div></form>",
+      function (a) { if (a === "x") closeSheet(); });
+    w.querySelector("form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = clean(w.querySelector(".s-name").value, 60);
+      if (!v) { w.querySelector(".s-name").focus(); return; }
+      closeSheet(); done(v);
+    });
+  }
+  function closeCatMenu() {
+    if (bmSort) return;
+    catOpen = false; bmOpt = null; bmMove = false;
+    var m = $("bmenu"), p = $("box-picker");
+    if (m) m.hidden = true;
+    if (p) p.setAttribute("aria-expanded", "false");
+  }
+  function fillCatMenu() {
+    var m = $("bmenu"); if (!m || bmSort) return;
+    var list = topics(), cur = filt && S.get(filt) ? filt : "";
+    var st = m.querySelector(".pm-list") ? m.querySelector(".pm-list").scrollTop : 0;
+    var head = '<div class="pm-head"><span class="pm-title">' + esc(bmMove ? t("moveNote") : t("catLabel")) + "</span>" +
+      (bmMove ? '<button type="button" class="pm-edit on" data-box="mvend">' + esc(t("editDone")) + "</button>" : "") + "</div>";
+    var rows = (list.length ? "" : '<li class="pm-empty">' + esc(t("noTopics")) + "</li>") + list.map(function (b, i) {
+      var id = b.id, name = b.name, on = id === cur;
+      if (bmMove) return '<li class="erow mvrow' + (on ? " cur" : "") + '" data-box="' + esc(id) + '"><span class="handle pm-h" aria-label="' + esc(t("dragHandle") + ": " + name) + '">☰</span>' +
+        '<span class="pm-mname">' + esc(name) + "</span>" +
+        '<button type="button" class="eic" data-box="upp:' + esc(id) + '"' + (i === 0 ? " disabled" : "") + ' aria-label="' + esc(t("moveUp") + ": " + name) + '">▲</button>' +
+        '<button type="button" class="eic" data-box="dwn:' + esc(id) + '"' + (i === list.length - 1 ? " disabled" : "") + ' aria-label="' + esc(t("moveDown") + ": " + name) + '">▼</button></li>';
+      var open = bmOpt === id;
+      return '<li class="erow' + (on ? " cur" : "") + '" data-box="' + esc(id) + '">' +
+        '<button type="button" class="popt pm-name" role="option" data-box="' + esc(id) + '" aria-selected="' + on + '"><span class="pn">' + esc(name) + '</span><span class="pk" aria-hidden="true">' + (on ? "✓" : "") + "</span></button>" +
+        '<button type="button" class="eic pm-more' + (open ? " on" : "") + '" data-box="opt:' + esc(id) + '" aria-expanded="' + open + '" aria-label="' + esc(t("optMenu") + ": " + name) + '">⋮</button></li>' +
+        (open ? '<li class="pm-opts" data-opts="' + esc(id) + '">' +
+          '<button type="button" class="pm-oi" data-box="mov:' + esc(id) + '"><span aria-hidden="true">↕</span>' + esc(t("optMove")) + "</button>" +
+          '<button type="button" class="pm-oi" data-box="ren:' + esc(id) + '"><span aria-hidden="true">✏️</span>' + esc(t("renameShort")) + "</button>" +
+          '<button type="button" class="pm-oi pm-del" data-box="del:' + esc(id) + '"><span aria-hidden="true">🗑</span>' + esc(t("catDel")) + "</button></li>" : "");
+    }).join("");
+    m.innerHTML = head + '<ul class="pm-list' + (bmMove ? " editing" : "") + '">' + rows + "</ul>" +
+      (bmMove ? "" : '<button type="button" class="popt padd" data-box="+">' + esc("＋ " + t("catAdd")) + "</button>");
+    var ul = m.querySelector(".pm-list"); if (ul) ul.scrollTop = st;
+    if (bmOpt != null && !bmMove) { var ob = m.querySelector(".pm-opts"); if (ob) try { ob.scrollIntoView({ block: "nearest" }); } catch (e) {} }
+  }
+  function setTopicOrder(ids) {
+    quiet++;
+    try {
+      ids.forEach(function (id, n) {
+        var x = S.get(id);
+        if (x && x.pos !== n) S.upd(id, { pos: n });
+      });
+    } finally { quiet--; }
+    render(true);
+  }
+  /* Deleting a topic asks first. Entries stay: their topic field is cleared, so they show under ללא נושא. */
+  function deleteTopic(id) {
+    var x = S.get(id); if (!x) return;
+    if (!confirm(t("confirmDelT").replace("{n}", x.name || ""))) return;
+    quiet++;
+    try {
+      S.list("entry").forEach(function (en) { if (en.topic === id) S.upd(en.id, { topic: null }); });
+      S.del(id);
+    } finally { quiet--; }
+    if (filt === id) filt = "";
+    if (pickTopic === id) { pickTopic = ""; lsSet("rg-myjournal-topic", ""); }
+    bmOpt = null;
+    closeCatMenu();
+    render(true);
+  }
+  function catAction(p) {
+    if (p === "+") {
+      nameSheet(t("catAdd"), "", true, function (v) {
+        if (findTopic(v)) { alert(t("topicExists")); return; }
+        var id;
+        quiet++;
+        try { id = addTopic(v); } finally { quiet--; }
+        if (!id) return;
+        filt = id; pickTopic = id; lsSet("rg-myjournal-topic", id);
+        closeCatMenu(); render(true);
+      }, t("catPh"));
+      return;
+    }
+    if (p === "mvend") { bmMove = false; fillCatMenu(); return; }
+    if (p.indexOf("mov:") === 0) { bmOpt = null; bmMove = true; fillCatMenu(); var mv = $("bmenu"); if (mv) try { mv.scrollIntoView({ block: "nearest" }); } catch (e2) {} return; }
+    if (p.indexOf("upp:") === 0 || p.indexOf("dwn:") === 0) {
+      var mid = p.slice(4), ids = topics().map(function (b) { return b.id; }), bi = ids.indexOf(mid), bj = p.indexOf("upp:") === 0 ? bi - 1 : bi + 1;
+      if (bi < 0 || bj < 0 || bj >= ids.length) return;
+      ids.splice(bj, 0, ids.splice(bi, 1)[0]);
+      setTopicOrder(ids);
+      var mb = $("bmenu") && $("bmenu").querySelector('button[data-box="' + p + '"]');
+      if (mb && !mb.disabled) mb.focus();
+      else { var li2 = $("bmenu") && $("bmenu").querySelector('li[data-box="' + mid + '"]'); if (li2) li2.scrollIntoView({ block: "nearest" }); }
+      return;
+    }
+    if (p.indexOf("opt:") === 0) { var oid = p.slice(4); bmOpt = bmOpt === oid ? null : oid; fillCatMenu(); return; }
+    if (p.indexOf("ren:") === 0) {
+      var rid = p.slice(4), rr = S.get(rid); if (!rr) return;
+      bmOpt = null; fillCatMenu();
+      nameSheet(t("catRename"), rr.name || "", false, function (v) {
+        if (!v || v === (rr.name || "")) return;
+        var ex = findTopic(v); if (ex && ex.id !== rid) { alert(t("topicExists")); return; }
+        S.upd(rid, { name: v });
+      }, t("catPh"));
+      return;
+    }
+    if (p.indexOf("del:") === 0) { deleteTopic(p.slice(4)); return; }
+    filt = p || "";
+    render(true);
+  }
+  function bootCatDrag(panels) {
+    var sd = null;
+    panels.addEventListener("pointerdown", function (e) {
+      var h = e.target.closest(".pm-h"); if (!h || !bmMove || bmSort || (e.pointerType === "mouse" && e.button !== 0)) return;
+      var m = $("bmenu"); if (!m || !m.contains(h)) return;
+      e.preventDefault(); e.stopPropagation();
+      var list = m.querySelector(".pm-list"), li = h.closest("li"), rows = [].slice.call(list.children);
+      sd = { pid: e.pointerId };
+      bmSort = makeSorter(rows, li, e.clientY, m.scrollHeight > m.clientHeight + 2 ? m : null);
+      try { h.setPointerCapture(e.pointerId); } catch (e2) {}
+      if (navigator.vibrate) try { navigator.vibrate(10); } catch (e3) {}
+    });
+    panels.addEventListener("pointermove", function (e) { if (bmSort && sd && e.pointerId === sd.pid) { e.preventDefault(); bmSort.move(e.clientY); } });
+    function upE(e) {
+      if (!bmSort || !sd || e.pointerId !== sd.pid) return;
+      var r = bmSort.end(); bmSort = null; sd = null; noClick = true; setTimeout(function () { noClick = false; }, 350);
+      if (r.moved) setTopicOrder(r.order.map(function (li) { return li.getAttribute("data-box"); })); else fillCatMenu();
+    }
+    panels.addEventListener("pointerup", upE);
+    panels.addEventListener("pointercancel", upE);
   }
 
   function boot() {
@@ -179,13 +407,17 @@
       } else if (kind === "e") {
         var id = f.getAttribute("data-id"), tx = clean(f.text.value, 5000); if (!tx) { f.text.focus(); return; }
         S.upd(id, { text: tx, topic: f.topic.value || null, edited: Date.now() }); editId = null; document.activeElement.blur(); render(true);
-      } else if (kind === "t") {
-        var nm = clean(f.name.value, 60); if (!nm) return;
-        if (findTopic(nm)) { alert(t("topicExists")); return; }
-        f.name.value = ""; addTopic(nm); document.activeElement.blur(); render(true);
       }
     });
     panels.addEventListener("click", function (e) {
+      if (noClick) { noClick = false; return; }
+      if (e.target.closest("#box-picker")) {
+        e.stopPropagation();
+        if (catOpen) closeCatMenu(); else { catOpen = true; var det = panels.querySelector("details.jtopics"); if (det) det.open = true; fillCatMenu(); var m = $("bmenu"), p = $("box-picker"); if (m) m.hidden = false; if (p) p.setAttribute("aria-expanded", "true"); var tail = m && (m.querySelector(".padd") || m); if (tail) try { tail.scrollIntoView({ block: "nearest" }); } catch (e1) {} }
+        return;
+      }
+      var boxBtn = e.target.closest("button[data-box]");
+      if (boxBtn && panels.contains(boxBtn)) { e.stopPropagation(); catAction(boxBtn.getAttribute("data-box")); return; }
       var b = e.target.closest("[data-a]"); if (!b || b.tagName === "SELECT" || b.tagName === "INPUT") return;
       var a = b.getAttribute("data-a"), id = b.getAttribute("data-id");
       if (a === "stat") { toggleStat(); }
@@ -193,10 +425,21 @@
       else if (a === "edit") { editId = id; render(true); var ta = panels.querySelector('form[data-form="e"] textarea'); if (ta) ta.focus(); }
       else if (a === "cancel") { editId = null; render(true); }
       else if (a === "del") { if (confirm(t("confirmDel"))) { S.del(id); if (editId === id) editId = null; render(true); } }
-      else if (a === "delT") { if (confirm(t("confirmDelT").replace("{n}", topicName(id)))) { S.del(id); if (filt === id) filt = ""; render(true); } }
-      else if (a === "ren") { var x = S.get(id); if (!x) return; var nm = prompt(t("renameQ"), x.name); nm = clean(nm, 60); if (nm && nm !== x.name) { var ex = findTopic(nm); if (ex && ex.id !== id) { alert(t("topicExists")); return; } S.upd(id, { name: nm }); render(true); } }
       else if (a === "export") exportJson();
     });
+    panels.addEventListener("toggle", function (e) {
+      var d = e.target;
+      if (!d.classList || !d.classList.contains("jtopics") || d.open || bmSort) return;
+      catOpen = false; bmMove = false; bmOpt = null;
+    }, true);
+    document.addEventListener("click", function (e) {
+      if (e.target.closest(".jcatbar") || e.target.closest("#sheet")) return;
+      if (catOpen) closeCatMenu();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !$("sheet") && catOpen) { closeCatMenu(); var p = $("box-picker"); if (p) p.focus(); }
+    });
+    bootCatDrag(panels);
     M.onLang(function () { render(true); });
     render(true);
   }
