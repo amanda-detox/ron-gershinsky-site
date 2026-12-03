@@ -48,6 +48,54 @@
   details.jtopics > summary h2 { display: inline; }
   details.jtopics > summary::after { content: " ▾"; color: var(--muted); }
   details.jtopics form { margin-top: 10px; display: flex; gap: 8px; }
+  /* Topic menu: same pieces as Listify's category menu (picker, ⋮, סידור, ＋). Tokens only. */
+  .jcatbar { position: relative; margin-top: 10px; }
+  .jtopics:has(.pmenu:not([hidden])) { position: relative; z-index: 40; }
+  .picker { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 0 14px; border-radius: 16px; border: 2px solid var(--accent); background: var(--card); color: var(--fg); font-size: 17px; font-weight: 800; box-shadow: var(--shadow); text-align: start; }
+  .picker .pname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .picker .pchev { flex: none; display: inline-flex; color: var(--accent); transition: transform .15s; }
+  .picker[aria-expanded="true"] .pchev { transform: rotate(180deg); }
+  .picker.empty .pname { opacity: .6; font-weight: 700; }
+  .pmenu { position: static; width: 100%; margin-top: 6px; max-height: min(70vh, 560px); overflow-x: hidden; overflow-y: auto; padding: 4px; display: flex; flex-direction: column; gap: 2px; border-radius: 16px; border: 1px solid var(--line2); background: var(--card); box-shadow: 0 14px 34px rgba(0, 0, 0, .45); }
+  .pmenu[hidden] { display: none; }
+  .pm-head { display: flex; align-items: center; gap: 8px; padding: 2px 6px 2px 10px; min-height: 36px; flex: none; }
+  .pm-title { flex: 1; min-width: 0; color: var(--faint); font-size: 14px; font-weight: 700; }
+  .pm-edit { flex: none; min-width: 46px; height: 42px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line2); background: transparent; color: var(--fg); font-size: 20px; font-weight: 800; line-height: 1; }
+  .pm-edit.on { background: var(--accent); color: var(--accentink); border-color: var(--accent); font-size: 16px; }
+  .pm-list { list-style: none; margin: 0; padding: 0; flex: none; min-height: auto; overflow: visible; display: flex; flex-direction: column; gap: 2px; -webkit-user-select: none; user-select: none; }
+  .pm-list > li { display: flex; flex: none; min-width: 0; }
+  .pm-empty { padding: 12px 16px; color: var(--faint); }
+  .popt { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 12px; background: transparent; color: var(--fg); font-size: 15.5px; font-weight: 700; text-align: start; }
+  .popt .pn { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .popt .pk { color: var(--accent); font-weight: 900; }
+  .popt[aria-selected="true"] { background: var(--card2); color: var(--accent); }
+  .popt.padd { color: var(--accent); border: 1px dashed var(--accent); margin-top: 4px; min-height: 44px; }
+  .pm-list > li > .popt { flex: 1; min-width: 0; }
+  .pm-list .pm-name { min-height: 40px; padding: 0 8px; }
+  .erow { position: relative; display: flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 2px; border-radius: 14px; border: 1px solid var(--line2); background: var(--card2); }
+  .erow.sorting { z-index: 3; background: var(--card); box-shadow: 0 0 0 2px var(--accent), 0 10px 24px rgba(0, 0, 0, .45); }
+  .erow.cur { box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .pm-h, .erow .handle { flex: none; width: 46px; height: 44px; display: inline-flex; align-items: center; justify-content: center; color: var(--accent); font-size: 22px; font-weight: 900; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+  .pm-mname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; padding: 0 4px; }
+  .eic { flex: none; width: 40px; height: 38px; border: 0; background: none; border-radius: 12px; font-size: 18px; color: var(--fg); }
+  .pm-list .pm-more { width: 40px; height: 38px; border-radius: 12px; color: var(--accent); font-size: 22px; font-weight: 900; }
+  .pm-list .pm-more.on { background: var(--accent); color: var(--accentink); }
+  .pm-opts { display: flex !important; flex-direction: column; gap: 2px; margin: 0 6px 4px; padding: 4px; border-radius: 12px; border: 1px solid var(--accent); background: var(--card2); }
+  .pm-oi { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--fg); font-size: 15px; font-weight: 700; text-align: start; }
+  .pm-oi > span { width: 24px; text-align: center; color: var(--accent); font-weight: 900; }
+  .mvrow .eic:disabled { opacity: .3; }
+  .sheetwrap { position: fixed; inset: 0; z-index: 10001; display: flex; align-items: flex-end; justify-content: center; padding: 12px; background: rgba(3, 10, 30, .55); }
+  .sheet { width: 100%; max-width: 460px; max-height: 85vh; overflow-y: auto; padding: 18px 16px calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+  .sheet h3 { margin: 0 4px 4px; font-size: 18px; overflow-wrap: anywhere; }
+  .sheet .sform { display: flex; flex-direction: column; gap: 10px; }
+  .sheet .s-name { height: 50px; padding: 0 16px; border-radius: 14px; border: 2px solid var(--line2); background: var(--card2); color: var(--fg); font-size: 16.5px; outline: none; }
+  .sheet .s-name:focus { border-color: var(--accent); }
+  .sheet .row { display: flex; gap: 8px; }
+  .sheet .row .btn { flex: 1; }
+  #build { display: block; text-align: center; margin: 8px auto 0; padding: 0 12px; color: #5B8DEF; font-size: 12px; line-height: 1.35; }
+  #build:empty { display: none; }
+  html[data-theme="light"] #build { color: #1A47A0; }
+  @media (min-width: 700px) { .sheetwrap { align-items: center; } .sheet { max-width: 420px; } }
 </style>
 <script src="../../shared/rg-bg.js" data-app="myjournal" data-slot=".topbar .tools" data-before="#theme-btn"></script>
 </head>
@@ -71,15 +119,16 @@
     <div id="panels"></div>
   </main>
   <p class="privnote" data-i18n="privNote"></p>
+  <p id="build"></p>
   <div class="rg-install-wrap" id="install-wrap"><button type="button" class="rg-install" id="install-btn" data-i18n="install"></button><div class="rg-install-hint" id="install-hint" hidden></div></div>
   <footer data-i18n="footer"></footer>
 </div>
-<script src="strings.js?v=4"></script>
+<script src="strings.js?v=5"></script>
 <script src="rg-sync-status.js?v=1"></script>
 <script src="../../shared/rg-account.js"></script>
 <script src="../common.js"></script>
 <script src="rg-store.js?v=1"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <script src="../../shared/rg-topbar.js?v=5" data-nohome="1" data-slot=".topbar"></script>
 
 <!-- rg-install v3: button only when the browser offers a real install prompt -->
