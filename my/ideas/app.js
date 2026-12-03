@@ -1027,7 +1027,8 @@
     if (!uid || !sec || !hasPrices(sec)) { el.hidden = true; return; }
     var ae = document.activeElement, lv = null, tot = 0, sel = 0;
     if (ae && ae.getAttribute && ae.getAttribute("data-price")) { var v = parsePrice(ae.value); if (!(typeof v === "number" && isNaN(v))) lv = { id: ae.getAttribute("data-price"), v: v || 0 }; }
-    live(sec).forEach(function (x) { var p = lv && lv.id === x.id ? lv.v : priceOf(x); tot += p; if (isSel(x)) sel += p; });
+    /* נבחר follows the yellow check (mark "ok"), not the old done flag. Same plain price sum as סה״כ. */
+    live(sec).forEach(function (x) { var p = lv && lv.id === x.id ? lv.v : priceOf(x); tot += p; if (x.mark === "ok") sel += p; });
     el.hidden = false;
     el.innerHTML = "<span>" + esc(t("sumTotal")) + ": <b>" + esc(fmtPrice(tot)) + ' ₪</b></span><span class="sel">· ' + esc(t("sumSel")) + ": <b>" + esc(fmtPrice(sel)) + " ₪</b></span>";
   }
