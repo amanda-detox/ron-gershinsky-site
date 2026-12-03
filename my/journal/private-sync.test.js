@@ -40,9 +40,9 @@ assert(jHtml.indexOf("rg-sync-status.js?v=1") < jHtml.indexOf("../../shared/rg-a
 assert(jHtml.indexOf("rg-store.js?v=1") !== -1 && jHtml.indexOf("../store.js") === -1, "the page uses its own store, not the shared one");
 assert(jStr.indexOf('"doc": "Journalify"') !== -1 && jStr.indexOf('"title": "יומןלי"') !== -1, "Hebrew sessions keep the tab in English and the in-page name יומןלי");
 assert(jStr.indexOf('"statusPeek": "שים לב"') !== -1, "a folded problem shows the short notice");
-assert(jSw.indexOf('CACHE = "rg-myjournal-v20"') !== -1 && jSw.indexOf("app.js?v=5") !== -1 && jSw.indexOf("strings.js?v=5") !== -1, "the private journal cache was bumped");
-assert(jHtml.indexOf("strings.js?v=5") !== -1 && jHtml.indexOf("app.js?v=5") !== -1 && jHtml.indexOf('id="build"') !== -1, "the page loads the bumped scripts and the version line");
-assert(jApp.indexOf('BUILD = "rg-myjournal-v20"') !== -1 && jApp.indexOf("BUILD.slice(3)") !== -1, "the on-screen version drops the rg- prefix");
+assert(jSw.indexOf('CACHE = "rg-myjournal-v21"') !== -1 && jSw.indexOf("app.js?v=6") !== -1 && jSw.indexOf("strings.js?v=6") !== -1, "the private journal cache was bumped");
+assert(jHtml.indexOf("strings.js?v=6") !== -1 && jHtml.indexOf("app.js?v=6") !== -1 && jHtml.indexOf('id="build"') !== -1, "the page loads the bumped scripts and the version line");
+assert(jApp.indexOf('BUILD = "rg-myjournal-v21"') !== -1 && jApp.indexOf("BUILD.slice(3)") !== -1, "the on-screen version drops the rg- prefix");
 assert(jApp.indexOf("function setTopicOrder") !== -1 && jApp.indexOf("function deleteTopic") !== -1 && jApp.indexOf("topic: null") !== -1, "reorder writes pos and deleting a topic clears it from entries");
 var delBody = jApp.slice(jApp.indexOf("function deleteTopic"), jApp.indexOf("function catAction"));
 assert(delBody.indexOf("S.del(id)") !== -1 && delBody.split("S.del").length === 2 && delBody.indexOf('S.upd(en.id, { topic: null })') !== -1, "delete removes the topic once and moves entries off it");
