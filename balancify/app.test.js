@@ -67,11 +67,11 @@ assert.ok(app.indexOf("nbtn") === -1 && app.indexOf("M16.5 3.5") === -1, "the pe
 assert.ok(html.indexOf('id="status"') !== -1 && html.indexOf('id="hist-btn"') !== -1 && html.indexOf('id="backup-link"') !== -1, "sync, history, and backup are on the page");
 assert.ok(html.indexOf('class="histrow"') === -1, "history and backup left the footer");
 assert.ok(app.indexOf("balancify") !== -1 && read("rg-sync-status.js").indexOf('appName !== "balancify"') !== -1, "cloud app id is balancify");
-assert.ok(ver.indexOf("rg-balancify-v35") !== -1 && sw.indexOf("RG_BALANCIFY_CACHE") !== -1, "cache version is v34");
+assert.ok(ver.indexOf("rg-balancify-v36") !== -1 && sw.indexOf("RG_BALANCIFY_CACHE") !== -1, "cache version is v36");
 assert.ok(ver.indexOf("rg-balancify-v32") === -1, "the old cache name is not the current one");
 assert.ok(html.indexOf("app.js?v=19") !== -1 && sw.indexOf("app.js?v=19") !== -1, "app cache param is bumped");
 assert.ok(html.indexOf("style.css?v=19") !== -1 && sw.indexOf("style.css?v=19") !== -1, "style cache param is bumped");
-assert.ok(html.indexOf("version.js?v=9") !== -1 && sw.indexOf("version.js?v=9") !== -1, "version.js cache param is bumped");
+assert.ok(html.indexOf("version.js?v=10") !== -1 && sw.indexOf("version.js?v=10") !== -1, "version.js cache param is bumped");
 assert.ok(app.indexOf('x.mark === "ok" ? null : "ok"') !== -1, "a check toggles between chosen and empty");
 assert.ok(app.indexOf('=== "ok" ? "no"') === -1 && app.indexOf("on-no") === -1 && app.indexOf('? "✕"') === -1, "the skipped X state is not rendered");
 assert.ok(html.indexOf('id="menu-btn"') !== -1 && html.indexOf('id="appmenu"') !== -1, "one menu button opens the list tools");
@@ -174,7 +174,7 @@ assert.strictEqual(ordered[1].he, "תה");
 assert.strictEqual(ordered[1].mark, "ok", "a checked item on that older record is kept");
 
 var manJson = JSON.parse(man);
-assert.strictEqual(manJson.id, "./");
+assert.strictEqual(manJson.id, "/balancify/");
 assert.strictEqual(manJson.start_url, "./");
 assert.strictEqual(manJson.scope, "./");
 assert.ok(html.indexOf("rg-balancify-theme") !== -1 && html.indexOf("rg-balancify-bg") !== -1, "theme and background keys stay the live ones");

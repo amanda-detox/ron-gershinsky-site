@@ -1,5 +1,5 @@
 {
-  "id": "./",
+  "id": "/listify/",
   "name": "ליסטיפיי · Listify",
   "short_name": "ליסטיפיי",
   "description": "רשימות לפי קטגוריות. בלי חשבון נשמרות במכשיר, עם חשבון רק אצלך. · Lists by category. On this device until you sign in, then only in your account.",
@@ -23,6 +23,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "icon.svg",
