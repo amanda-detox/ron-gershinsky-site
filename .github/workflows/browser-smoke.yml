@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       base_url:
-        description: "Site to open. Default is today's Pages address. After the rename use https://healifyclub.github.io/ . Keep the slash at the end."
+        description: "Site to open. Default is the live Pages address. Keep the slash at the end."
         required: false
-        default: "https://amanda-detox.github.io/ron-gershinsky-site/"
+        default: "https://healifyclub.github.io/"
         type: string
   pull_request:
 
@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      BASE_URL: ${{ github.event.inputs.base_url || 'https://amanda-detox.github.io/ron-gershinsky-site/' }}
+      BASE_URL: ${{ github.event.inputs.base_url || 'https://healifyclub.github.io/' }}
     defaults:
       run:
         working-directory: tests
