@@ -143,13 +143,13 @@ assert(ruleOf({ id: "dec", enabled: true, time: "09:00", type: "decade", date: "
   assert(page.indexOf(word) >= 0, "sandbox page contains " + word);
 });
 assert(page.indexOf('id="type-seg"') >= 0 && page.indexOf('id="days-seg"') >= 0 && page.indexOf('id="sound-seg"') >= 0 && page.indexOf('id="vib-seg"') >= 0, "the editor has repeat, weekday, sound, and vibration controls");
-assert(page.indexOf("alarm-core.js?v=2") >= 0 && page.indexOf("sounds.js?v=2") >= 0 && page.indexOf("ics.js?v=2") >= 0, "sandbox scripts are cache-busted");
+assert(page.indexOf("alarm-core.js?v=2") >= 0 && page.indexOf("sounds.js?v=2") >= 0 && page.indexOf("ics.js?v=3") >= 0, "sandbox scripts are cache-busted");
 var sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
 var liveSw = fs.readFileSync(path.join(root, "../clockify/sw.js"), "utf8");
 var mySw = fs.readFileSync(path.join(root, "../my/clock/sw.js"), "utf8");
-assert(sw.indexOf('var CACHE = "rg-sbx-clockify-v2"') >= 0, "sandbox service worker cache was bumped");
-assert(liveSw.indexOf('rg-clockify-v15') >= 0 && liveSw.indexOf("rg-sbx-clockify") < 0, "live Clockify service worker was not changed");
-assert(mySw.indexOf('rg-myclock-v13') >= 0 && mySw.indexOf("ללא צליל") < 0, "my clock service worker was not changed");
+assert(sw.indexOf('var CACHE = "rg-sbx-clockify-v3"') >= 0, "sandbox service worker cache was bumped");
+assert(liveSw.indexOf('rg-clockify-v16') >= 0 && liveSw.indexOf("rg-sbx-clockify") < 0, "live Clockify service worker was not changed");
+assert(mySw.indexOf('rg-myclock-v14') >= 0 && mySw.indexOf("ללא צליל") < 0, "my clock service worker was not changed");
 assert(page.indexOf('vibNone: "ללא"') >= 0, "vibration can be turned off");
 
 if (failed) { console.error(failed + " failed"); process.exit(1); }

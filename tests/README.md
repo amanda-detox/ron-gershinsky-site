@@ -12,7 +12,7 @@ The checks do not publish the site. GitHub Pages is left alone.
 2. Click the **Actions** tab.
 3. In the left-hand list, click **Browser smoke tests**.
 4. Click the **Run workflow** button.
-5. Leave the web address as `https://amanda-detox.github.io/ron-gershinsky-site/` unless someone asked you to test a different copy of the site. Keep the slash at the end.
+5. Leave the web address as `https://amanda-detox.github.io/ron-gershinsky-site/` unless someone asked you to test a different copy of the site. After the rename, that copy is `https://healifyclub.github.io/`. Keep the slash at the end.
 6. Click the green **Run workflow** button.
 7. Open the run that appears at the top and wait for it to finish.
 
@@ -67,6 +67,8 @@ To point at a different copy of the site:
 
 ```bash
 BASE_URL=https://amanda-detox.github.io/ron-gershinsky-site/ npm test
+# after the rename:
+# BASE_URL=https://healifyclub.github.io/ npm test
 ```
 
 Then open the report with `npm run report`.

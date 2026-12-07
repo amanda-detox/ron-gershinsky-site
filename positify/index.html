@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Positify</title>
-<link rel="manifest" href="manifest.json?v=3">
+<link rel="manifest" href="manifest.json?v=4">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="../shared/fonts/heebo.css">
@@ -66,7 +66,7 @@ $("prev").onclick=function(){if(dr.i===0){show(false);return;}dr.i--;sv(KD,dr);s
 $("next").onclick=function(){if(dr.i<STEPS.length-1){dr.i++;sv(KD,dr);step();return;}var es=ld(KE,[]);es.push({t:Date.now(),a:dr.a});sv(KE,es);localStorage.removeItem(KD);dr=null;show(false);};
 list();
 </script>
-<script src="../shared/rg-topbar.js?v=5" data-nohome="1" data-slot="#top" data-where="prepend"></script>
+<script src="../shared/rg-topbar.js?v=6" data-nohome="1" data-slot="#top" data-where="prepend"></script>
 <script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js");});</script>
 
 <!-- rg-install v3: button only when the browser offers a real install prompt -->

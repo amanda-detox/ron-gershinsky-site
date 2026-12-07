@@ -1,7 +1,7 @@
 /* Offline shell for the content-page install sandbox only. Scope: content-sandbox/.
    Does not delete live caches and does not answer for other apps. */
-var CACHE = "rg-sbx-content-v1";
-var FILES = ["./", "index.html", "manifest.json", "../sandbox-shared/rg-install.js?v=1", "../shared/rg-site.css", "../shared/fonts/heebo.css", "../app-icon-192.png?v=23", "../app-icon-512.png?v=23"];
+var CACHE = "rg-sbx-content-v2";
+var FILES = ["./", "index.html", "manifest.json?v=1", "../sandbox-shared/rg-install.js?v=2", "../shared/rg-site.css", "../shared/fonts/heebo.css", "../app-icon-192.png?v=23", "../app-icon-512.png?v=23"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

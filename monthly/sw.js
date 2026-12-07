@@ -1,6 +1,6 @@
 /* Offline cache for Monthly (חודשיפיי). Scope: monthly/ only. */
-var CACHE = "rg-monthly-v20";
-var FILES = ["./", "index.html", "../shared/rg-account.js", "../shared/rg-topbar.js", "../shared/fonts/heebo.css", "../shared/rg-site.css", "../shared/fonts/heebo-hebrew.woff2", "../shared/fonts/heebo-latin.woff2", "../shared/fonts/heebo-latin-ext.woff2", "../shared/rg-bg.js", "app.js?v=4", "data.js", "manifest.json", "icon-192.png?v=2", "icon-512.png?v=2", "icon-maskable-192.png?v=2", "icon-maskable-512.png?v=2", "apple-touch-icon.png?v=2", "favicon-32.png?v=2"];
+var CACHE = "rg-monthly-v21";
+var FILES = ["./", "index.html", "../shared/rg-account.js?v=1", "../shared/rg-topbar.js?v=6", "../shared/fonts/heebo.css", "../shared/rg-site.css", "../shared/fonts/heebo-hebrew.woff2", "../shared/fonts/heebo-latin.woff2", "../shared/fonts/heebo-latin-ext.woff2", "../shared/rg-bg.js", "app.js?v=4", "data.js", "manifest.json?v=1", "icon-192.png?v=2", "icon-512.png?v=2", "icon-maskable-192.png?v=2", "icon-maskable-512.png?v=2", "apple-touch-icon.png?v=2", "favicon-32.png?v=2"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

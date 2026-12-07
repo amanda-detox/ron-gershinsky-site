@@ -1,6 +1,6 @@
 /* Offline cache for the Shootify sandbox only (שוטיפיי). Prefix is rg-sbx-shootify- so the live Mystify worker (rg-mystify-) cannot wipe this cache, and this worker does not delete rg-mystify-* caches. Scope: this folder only. */
-var CACHE = "rg-sbx-shootify-v1";
-var FILES = ["./", "index.html", "game.js", "three.module.min.js", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "../shared/rg-topbar.js", "../shared/fonts/heebo.css", "../shared/fonts/heebo-hebrew.woff2", "../shared/fonts/heebo-latin.woff2"];
+var CACHE = "rg-sbx-shootify-v2";
+var FILES = ["./", "index.html", "game.js", "three.module.min.js", "manifest.json?v=5", "icon.svg", "icon-192.png", "icon-512.png", "../shared/rg-topbar.js?v=6", "../shared/fonts/heebo.css", "../shared/fonts/heebo-hebrew.woff2", "../shared/fonts/heebo-latin.woff2"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });

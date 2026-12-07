@@ -1,10 +1,10 @@
 /* Offline cache for the private area (my/ and my/shopping/; my/clock/, my/ideas/, my/rehabify/ and my/calmify/ have their own workers). Scope: my/ only.
    Only the app shell is cached; personal data never goes through this cache (the Appwrite API is cross-origin and skipped). */
-var CACHE = "rg-my-v54";
-var FILES = ["./", "index.html", "common.css", "common.js", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png",
+var CACHE = "rg-my-v55";
+var FILES = ["./", "index.html", "common.css", "common.js", "manifest.json?v=3", "icon.svg", "icon-192.png", "icon-512.png",
   "shopping/", "shopping/index.html", "shopping/app.js", "shopping/manifest.json", "shopping/icon.svg", "shopping/icon-192.png", "shopping/icon-512.png",
   "ideas/icon-192.png", "journal/icon-192.png?v=5", "clock/icon-192.png", "rehabify/icon-192.png", "calmify/icon-192.png",
-  "../shared/rg-account.js", "../shared/rg-topbar.js", "../shared/fonts/heebo.css", "../shared/rg-site.css", "../shared/fonts/heebo-hebrew.woff2", "../shared/fonts/heebo-latin.woff2", "../shared/fonts/heebo-latin-ext.woff2", "../shared/rg-bg.js"];
+  "../shared/rg-account.js?v=1", "../shared/rg-topbar.js?v=6", "../shared/fonts/heebo.css", "../shared/rg-site.css", "../shared/fonts/heebo-hebrew.woff2", "../shared/fonts/heebo-latin.woff2", "../shared/fonts/heebo-latin-ext.woff2", "../shared/rg-bg.js"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

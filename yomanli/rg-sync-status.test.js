@@ -127,7 +127,7 @@ var ySw = fs.readFileSync(path.join(root, "yomanli/sw.js"), "utf8");
 var yStrings = fs.readFileSync(path.join(root, "yomanli/strings.js"), "utf8");
 var yStore = fs.readFileSync(path.join(root, "yomanli/rg-store.js"), "utf8");
 assert(yHtml.indexOf("<title>Journalify</title>") !== -1, "Journalify keeps its English tab title");
-assert(yHtml.indexOf("rg-sync-status.js?v=1") !== -1 && yHtml.indexOf("rg-sync-status.js?v=1") < yHtml.indexOf("../shared/rg-account.js"), "Journalify loads the helper before the shared account script");
+assert(yHtml.indexOf("rg-sync-status.js?v=1") !== -1 && yHtml.indexOf("rg-sync-status.js?v=1") < yHtml.indexOf("../shared/rg-account.js?v=1"), "Journalify loads the helper before the shared account script");
 assert(yHtml.indexOf("rg-store.js?v=1") !== -1 && yHtml.indexOf("../shared/rg-public-store.js") === -1, "Journalify uses its own store, not the shared one");
 assert(yHtml.indexOf("app.js?v=5") !== -1 && yHtml.indexOf("strings.js?v=6") !== -1, "Journalify cache-busts the changed scripts");
 assert(yHtml.indexOf('id="status"') === -1, "Journalify no longer keeps the status under the journal");
@@ -139,7 +139,7 @@ assert(yStrings.indexOf('"doc": "Journalify"') !== -1 && yStrings.indexOf('"titl
 assert(yStrings.indexOf("syncErrorTimeout") !== -1 && yStrings.indexOf("syncErrorAuth") !== -1, "Journalify has named sync errors in both places");
 assert(yApp.indexOf("rg-pub-yomanli-stat") !== -1 && yApp.indexOf('class="jhead"') !== -1 && yApp.indexOf('data-a="stat"') !== -1, "Journalify status sits beside היומן שלי and can fold");
 assert(yStrings.indexOf('"statusPeek": "שים לב"') !== -1, "a folded problem keeps a short notice");
-assert(ySw.indexOf('CACHE = "rg-pub-yomanli-v6"') !== -1, "Journalify service worker cache was bumped");
+assert(ySw.indexOf('CACHE = "rg-pub-yomanli-v7"') !== -1, "Journalify service worker cache was bumped");
 assert(ySw.indexOf("rg-sync-status.js?v=1") !== -1 && ySw.indexOf("rg-store.js?v=1") !== -1 && ySw.indexOf("app.js?v=5") !== -1, "the Journalify service worker precaches the new scripts");
 assert(yApp.indexOf("לחתוך") === -1 && yStrings.indexOf("לחתוך") === -1, "Journalify copy has no violent Hebrew");
 
@@ -147,7 +147,7 @@ var pHtml = fs.readFileSync(path.join(root, "purchasify/index.html"), "utf8");
 var pApp = fs.readFileSync(path.join(root, "purchasify/app.js"), "utf8");
 var pSw = fs.readFileSync(path.join(root, "purchasify/sw.js"), "utf8");
 assert(pHtml.indexOf("<title>Purchasify</title>") !== -1, "Purchasify keeps its English tab title");
-assert(pHtml.indexOf("rg-sync-status.js?v=1") !== -1 && pHtml.indexOf("rg-sync-status.js?v=1") < pHtml.indexOf("../shared/rg-account.js"), "Purchasify loads the helper before the shared account script");
+assert(pHtml.indexOf("rg-sync-status.js?v=1") !== -1 && pHtml.indexOf("rg-sync-status.js?v=1") < pHtml.indexOf("../shared/rg-account.js?v=1"), "Purchasify loads the helper before the shared account script");
 assert(pHtml.indexOf("app.js?v=50") !== -1, "Purchasify cache-busts app.js");
 assert(pHtml.indexOf('class="cathead"') !== -1 && pHtml.indexOf('id="status"') < pHtml.indexOf("</main>"), "Purchasify status sits beside the list heading");
 assert(pHtml.indexOf('statusPeek: "שים לב"') !== -1, "Purchasify uses the same short notice when folded");
@@ -159,7 +159,7 @@ assert(pApp.indexOf("openDeletion") !== -1 && pApp.indexOf("restoreBlocked") !==
 assert(pApp.indexOf("keepGone: true") !== -1, "shopping items do not treat gone as a deletion");
 assert(pApp.indexOf("blockedItems") !== -1 && pApp.indexOf("blockedCats") !== -1, "Purchasify can restore items and categories separately");
 assert(pApp.indexOf("rg-pub-purchasify-stat") !== -1 && pApp.indexOf("toggleStat") !== -1, "Purchasify remembers whether the status is folded");
-assert(pSw.indexOf('CACHE = "rg-pub-purchasify-v5"') !== -1, "Purchasify service worker cache was bumped");
+assert(pSw.indexOf('CACHE = "rg-pub-purchasify-v6"') !== -1, "Purchasify service worker cache was bumped");
 assert(pSw.indexOf("rg-sync-status.js?v=1") !== -1 && pSw.indexOf("app.js?v=50") !== -1, "the Purchasify service worker precaches the new helper and app");
 assert(pApp.indexOf("לחתוך") === -1 && pHtml.indexOf("לחתוך") === -1, "Purchasify copy has no violent Hebrew");
 

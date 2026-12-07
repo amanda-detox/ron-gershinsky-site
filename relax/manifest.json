@@ -2,7 +2,7 @@
   "name": "רילקסיפיי · Relaxify",
   "short_name": "Relaxify",
   "description": "משחקי רגיעה · Relaxing games",
-  "id": "/ron-gershinsky-site/relax/",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

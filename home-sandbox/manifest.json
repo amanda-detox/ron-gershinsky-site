@@ -1,5 +1,5 @@
 {
-  "id": "/ron-gershinsky-site/home-sandbox/",
+  "id": "./",
   "name": "Healify home sandbox",
   "short_name": "Healify SB",
   "description": "Sandbox copy of the signed-in home list. Does not change the live home page.",

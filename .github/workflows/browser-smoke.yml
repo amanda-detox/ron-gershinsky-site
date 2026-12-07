@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       base_url:
-        description: "Site to open. Leave the live GitHub Pages address unless you were asked to test another copy. Keep the slash at the end."
+        description: "Site to open. Default is today's Pages address. After the rename use https://healifyclub.github.io/ . Keep the slash at the end."
         required: false
         default: "https://amanda-detox.github.io/ron-gershinsky-site/"
         type: string

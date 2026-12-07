@@ -2,7 +2,7 @@
   "name": "מיסטיפיי · Mystify",
   "short_name": "מיסטיפיי",
   "description": "מיסטיפיי סטודיו · משחק פעולה ותפקידים, ארגז חול גרסה א. Mystify Studio action RPG sandbox, version A.",
-  "id": "/ron-gershinsky-site/mystify-sandbox/",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

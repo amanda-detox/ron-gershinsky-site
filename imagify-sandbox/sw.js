@@ -1,13 +1,13 @@
 /* Imagify sandbox only. Cache name stays versioned so a later sandbox can replace it
    without touching any other app's caches. Photos themselves are never cached here;
    they live in IndexedDB on the device. */
-var CACHE = "rg-imagify-sbx-v2";
+var CACHE = "rg-imagify-sbx-v3";
 var FILES = [
   "./",
   "index.html",
   "app.css",
   "app.js",
-  "manifest.json",
+  "manifest.json?v=1",
   "icons/favicon.ico",
   "icons/icon-32.png",
   "icons/icon-180.png",

@@ -1,10 +1,10 @@
 {
-  "id": "/ron-gershinsky-site/content-sandbox/",
+  "id": "./",
   "name": "תוכן · ניסוי התקנה",
   "short_name": "תוכן SB",
   "description": "עותק ניסוי של כפתור ההתקנה בדף התוכן. לא מקושר מהדף החי.",
-  "start_url": "/ron-gershinsky-site/content-sandbox/",
-  "scope": "/ron-gershinsky-site/content-sandbox/",
+  "start_url": "./",
+  "scope": "./",
   "prefer_related_applications": false,
   "display": "standalone",
   "orientation": "portrait",

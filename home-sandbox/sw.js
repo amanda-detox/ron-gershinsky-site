@@ -1,7 +1,7 @@
 /* Offline cache for the home sandbox only. Scope: home-sandbox/.
    Deletes only rg-sbx-home-* caches. The live home cache (rg-home-*) is not touched.
    Requests outside this folder (live pages, shared scripts, the apps themselves) are not cached here. */
-var CACHE = "rg-sbx-home-v1";
+var CACHE = "rg-sbx-home-v2";
 var FILES = ["./index.html", "./twins.js", "./home-dnd.js", "./manifest.json"];
 
 self.addEventListener("install", function (e) {

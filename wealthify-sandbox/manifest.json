@@ -1,10 +1,10 @@
 {
-  "id": "/ron-gershinsky-site/wealthify-sandbox/",
+  "id": "./",
   "name": "שפעלי · Sandbox",
   "short_name": "שפעלי SB",
   "description": "עותק ניסוי של שפעלי. לא נוגע באפליקציה החיה. · Sandbox copy of Wealthify. Does not touch the live app.",
-  "start_url": "/ron-gershinsky-site/wealthify-sandbox/",
-  "scope": "/ron-gershinsky-site/wealthify-sandbox/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#07060a",

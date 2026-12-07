@@ -17,7 +17,7 @@ function types(p) {
 }
 function serve() {
   var page = "<!doctype html><html lang=\"he\"><head><meta charset=\"utf-8\"></head><body>" +
-    "<span data-rg-account></span><script src=\"/sandbox-shared/rg-account.js\"></script></body></html>";
+    "<span data-rg-account></span><script src=\"/sandbox-shared/rg-account.js?v=1\"></script></body></html>";
   return http.createServer(function (req, res) {
     var u = decodeURIComponent((req.url || "/").split("?")[0]);
     if (u === "/pw-form.html") {

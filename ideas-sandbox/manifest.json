@@ -1,10 +1,10 @@
 {
-  "id": "/ron-gershinsky-site/ideas-sandbox/",
+  "id": "./",
   "name": "ליסטיפיי · Sandbox",
   "short_name": "ליסטיפיי SB",
   "description": "עותק ניסוי של ליסטיפיי הפרטי. לא נוגע ברשימות הרגילות.",
-  "start_url": "/ron-gershinsky-site/ideas-sandbox/",
-  "scope": "/ron-gershinsky-site/ideas-sandbox/",
+  "start_url": "./",
+  "scope": "./",
   "prefer_related_applications": false,
   "display": "standalone",
   "orientation": "portrait",

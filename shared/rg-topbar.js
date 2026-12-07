@@ -4,7 +4,7 @@
    one-line script in <head> so there is no jump on load.
    It never adds features: each button only clicks the page's own control (hidden), and a control the page
    doesn't have is shown dimmed. The account chip is the shared rg-account.js one (loaded here if the page lacks it).
-   Usage: <script src=".../shared/rg-topbar.js" data-slot="header.top" [data-where="before|prepend"] [data-home="1"] defer></script>
+   Usage: <script src=".../shared/rg-topbar.js?v=1" data-slot="header.top" [data-where="before|prepend"] [data-home="1"] defer></script>
    data-slot: the page's old top-bar container; the new bar goes before it (or inside it, first, with data-where="prepend").
    The old container is hidden once nothing visible is left in it. */
 (function () {
@@ -134,7 +134,7 @@
     else document.body.insertBefore(bar, document.body.firstChild);
     if (needAcct) {
       if (window.RGAccount && RGAccount.mount) { try { RGAccount.mount(acct); } catch (e) {} }
-      else if (!document.querySelector('script[src*="rg-account.js"]')) { var s = mk("script"); s.src = ROOT + "shared/rg-account.js"; document.body.appendChild(s); }
+      else if (!document.querySelector('script[src*="rg-account.js"]')) { var s = mk("script"); s.src = ROOT + "shared/rg-account.js?v=1"; document.body.appendChild(s); }
     }
   }
   // Large display sizes on a narrow phone: shrink only the bar (never below what fits), so no button gets squeezed or lost.

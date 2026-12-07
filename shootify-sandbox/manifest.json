@@ -2,7 +2,7 @@
   "name": "שוטיפיי · Shootify",
   "short_name": "שוטיפיי",
   "description": "יריות בחלל בתלת מימד · A 3D space arena shooter",
-  "id": "/ron-gershinsky-site/shootify-sandbox/", "start_url": "./", "scope": "./",
+  "id": "./", "start_url": "./", "scope": "./",
   "display": "fullscreen", "orientation": "landscape", "lang": "he", "dir": "rtl",
   "background_color": "#070d2e", "theme_color": "#050a24",
   "icons": [
