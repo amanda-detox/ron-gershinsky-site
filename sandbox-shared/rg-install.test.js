@@ -27,8 +27,21 @@ assert(menu.openInBrowser === false, "a normal Chrome tab does not need the esca
 var ideasHub = RG.plan({ lang: "he", appName: "ליסטיפיי", platform: "android", standalone: false, hasPrompt: false, installed: false });
 assert(ideasHub.text.indexOf("הפרטי שלי") < 0, "Listify sandbox is not under my/ so the hub line stays off");
 
-var desk = RG.plan({ lang: "en", appName: "Listify", platform: "desktop", standalone: false, hasPrompt: false, installed: false });
-assert(desk.text.indexOf("address bar") >= 0 && desk.text.indexOf("/ron-gershinsky-site/") >= 0, "desktop hint names the address-bar icon and the parent scope");
+var CURRENT = process.env.BASE_URL || "https://amanda-detox.github.io/ron-gershinsky-site/";
+if (CURRENT.charAt(CURRENT.length - 1) !== "/") CURRENT += "/";
+var FUTURE = "https://healifyclub.github.io/";
+function scopePathOf(base) {
+  var p = new URL(base).pathname;
+  if (p.charAt(0) !== "/") p = "/" + p;
+  if (p.charAt(p.length - 1) !== "/") p += "/";
+  return p;
+}
+[scopePathOf(CURRENT), "/"].forEach(function (scopePath) {
+  var desk = RG.plan({ lang: "en", appName: "Listify", platform: "desktop", standalone: false, hasPrompt: false, installed: false, scopePath: scopePath });
+  assert(desk.text.indexOf("address bar") >= 0 && desk.text.indexOf("(" + scopePath + ")") >= 0, "desktop hint names the address-bar icon and scope " + scopePath);
+  var he = RG.plan({ lang: "he", appName: "ליסטיפיי", platform: "android", standalone: false, hasPrompt: false, installed: false, scopePath: scopePath });
+  assert(he.text.indexOf("(" + scopePath + ")") >= 0, "the Hebrew hint names scope " + scopePath);
+});
 
 var ios = RG.plan({ lang: "he", appName: "ליסטיפיי", platform: "ios", standalone: false, hasPrompt: false, installed: false });
 assert(ios.text.indexOf("Safari") >= 0 && ios.text.indexOf("Chrome באייפון לא מתקין") >= 0, "iPhone instructions stay on Safari");
@@ -36,10 +49,13 @@ assert(ios.text.indexOf("Safari") >= 0 && ios.text.indexOf("Chrome באייפו�
 var done = RG.plan({ lang: "he", appName: "ליסטיפיי", installed: true, hasPrompt: true });
 assert(done.show === false && done.action === "none", "after install the button is hidden even if a prompt was stored");
 
-var intent = RG.openHref("https://amanda-detox.github.io/ron-gershinsky-site/ideas-sandbox/", { platform: "android", standalone: true });
-assert(intent.indexOf("intent://amanda-detox.github.io/ron-gershinsky-site/ideas-sandbox/") === 0 && intent.indexOf("package=com.android.chrome") >= 0, "Android standalone opens the same page in Chrome");
-var plain = RG.openHref("https://amanda-detox.github.io/ron-gershinsky-site/ideas-sandbox/#x", { platform: "android", standalone: false });
-assert(plain === "https://amanda-detox.github.io/ron-gershinsky-site/ideas-sandbox/", "a Chrome tab keeps a normal https link");
+[new URL("ideas-sandbox/", CURRENT).href, new URL("ideas-sandbox/", FUTURE).href].forEach(function (pageUrl) {
+  var intent = RG.openHref(pageUrl, { platform: "android", standalone: true });
+  var u = new URL(pageUrl);
+  assert(intent.indexOf("intent://" + u.host + u.pathname) === 0 && intent.indexOf("package=com.android.chrome") >= 0, "Android standalone opens " + pageUrl + " in Chrome");
+  var plain = RG.openHref(pageUrl + "#x", { platform: "android", standalone: false });
+  assert(plain === pageUrl, "a Chrome tab keeps a normal https link for " + pageUrl);
+});
 
 function quotedFiles(swRel) {
   var src = fs.readFileSync(path.join(root, swRel), "utf8");
@@ -55,9 +71,9 @@ function assertCached(swRel) {
     assert(ok, swRel + " caches a real file: " + file);
   });
 }
-assert(fs.readFileSync(path.join(root, "ideas-sandbox/sw.js"), "utf8").indexOf("rg-sbx-ideas-v23") >= 0, "Listify sandbox cache is v23");
-assert(fs.readFileSync(path.join(root, "my/shopping-sandbox/sw.js"), "utf8").indexOf("rg-sbx-shopping-v4") >= 0, "Purchasify sandbox cache is v4");
-assert(fs.readFileSync(path.join(root, "content-sandbox/sw.js"), "utf8").indexOf("rg-sbx-content-v1") >= 0, "content sandbox cache is v1");
+assert(fs.readFileSync(path.join(root, "ideas-sandbox/version.js"), "utf8").indexOf("rg-sbx-ideas-v40") >= 0, "Listify sandbox cache is v40");
+assert(fs.readFileSync(path.join(root, "my/shopping-sandbox/sw.js"), "utf8").indexOf("rg-sbx-shopping-v13") >= 0, "Purchasify sandbox cache is v13");
+assert(fs.readFileSync(path.join(root, "content-sandbox/sw.js"), "utf8").indexOf("rg-sbx-content-v2") >= 0, "content sandbox cache is v2");
 assertCached("ideas-sandbox/sw.js");
 assertCached("my/shopping-sandbox/sw.js");
 assertCached("content-sandbox/sw.js");
@@ -67,7 +83,7 @@ var shopHtml = fs.readFileSync(path.join(root, "my/shopping-sandbox/index.html")
 var contentHtml = fs.readFileSync(path.join(root, "content-sandbox/index.html"), "utf8");
 assert(ideasHtml.indexOf("rg-sbx-ideas-inst") >= 0, "Listify dismiss key is unchanged");
 assert(shopHtml.indexOf("rg-sbx-shopping-inst") >= 0, "Purchasify dismiss key is unchanged");
-assert(ideasHtml.indexOf("sandbox-shared/rg-install.js?v=1") >= 0 && shopHtml.indexOf("sandbox-shared/rg-install.js?v=1") >= 0, "both apps load the shared install helper");
+assert(ideasHtml.indexOf("sandbox-shared/rg-install.js?v=2") >= 0 && shopHtml.indexOf("sandbox-shared/rg-install.js?v=2") >= 0, "both apps load the shared install helper");
 assert(ideasHtml.indexOf("beforeinstallprompt") >= 0 && contentHtml.indexOf("RGInstall.attach") >= 0, "the prompt is captured and the button is attached");
 assert(fs.readFileSync(path.join(root, "index.html"), "utf8").indexOf("content-sandbox") < 0, "the live home page does not link the content sandbox");
 
@@ -87,21 +103,27 @@ function manifestAt(rel, manifestUrl) {
   assert(m.prefer_related_applications !== true, rel + " does not prefer another app over itself");
   assert(within(scope, start), rel + " start_url is inside its scope");
   assert(within(scope, id), rel + " id is inside its scope");
-  assert(id.indexOf("https://amanda-detox.github.io/listify/") < 0 && id.indexOf("https://amanda-detox.github.io/purchasify/") < 0, rel + " id is not the short public id");
+  var hostRoot = new URL("/", manifestUrl).href;
+  assert(id !== hostRoot + "listify/" && id !== hostRoot + "purchasify/", rel + " id is not a short public id at " + manifestUrl);
   return { id: id, start: start, scope: scope };
 }
-var origin = "https://amanda-detox.github.io";
-var ideas = manifestAt("ideas-sandbox/manifest.json", origin + "/ron-gershinsky-site/ideas-sandbox/manifest.json");
-var shop = manifestAt("my/shopping-sandbox/manifest.json", origin + "/ron-gershinsky-site/my/shopping-sandbox/manifest.json");
-var content = manifestAt("content-sandbox/manifest.json", origin + "/ron-gershinsky-site/content-sandbox/manifest.json");
-assert(ideas.id !== shop.id && ideas.id !== content.id && shop.id !== content.id, "sandbox ids are distinct");
-var liveRoot = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
-var parentScope = new URL(liveRoot.scope, origin + "/ron-gershinsky-site/manifest.json").href;
-assert(within(parentScope, ideas.start) && within(parentScope, shop.start) && within(parentScope, content.start), "the live parent scope still covers these sandboxes, which is why the hint exists");
-var liveIdeas = manifestAt("my/ideas/manifest.json", origin + "/ron-gershinsky-site/my/ideas/manifest.json");
-var liveShop = manifestAt("my/shopping/manifest.json", origin + "/ron-gershinsky-site/my/shopping/manifest.json");
-assert(liveIdeas.id !== ideas.id && liveShop.id !== shop.id, "sandbox ids do not collide with live Listify and Purchasify");
-assert(within(parentScope, liveIdeas.start) && within(parentScope, liveShop.start), "live Listify and Purchasify are inside the parent scope");
+[CURRENT, FUTURE].forEach(function (base) {
+  var ideas = manifestAt("ideas-sandbox/manifest.json", new URL("ideas-sandbox/manifest.json", base).href);
+  var shop = manifestAt("my/shopping-sandbox/manifest.json", new URL("my/shopping-sandbox/manifest.json", base).href);
+  var content = manifestAt("content-sandbox/manifest.json", new URL("content-sandbox/manifest.json", base).href);
+  assert(ideas.id !== shop.id && ideas.id !== content.id && shop.id !== content.id, "sandbox ids are distinct at " + base);
+  var liveRoot = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
+  var parentScope = new URL(liveRoot.scope, new URL("manifest.json", base).href).href;
+  assert(parentScope === new URL("index.html", base).href, "the home scope is only index.html at " + base);
+  assert(!within(parentScope, ideas.start) && !within(parentScope, shop.start) && !within(parentScope, content.start), "the home scope does not cover these sandboxes at " + base);
+  var liveIdeas = manifestAt("my/ideas/manifest.json", new URL("my/ideas/manifest.json", base).href);
+  var liveShop = manifestAt("my/shopping/manifest.json", new URL("my/shopping/manifest.json", base).href);
+  assert(liveIdeas.id !== ideas.id && liveShop.id !== shop.id, "sandbox ids do not collide with live Listify and Purchasify at " + base);
+  assert(liveIdeas.id === new URL("my/ideas/", base).href, "live Listify id resolves under " + base);
+  assert(liveShop.id === new URL("my/shopping/", base).href, "live Purchasify id resolves under " + base);
+  var hub = JSON.parse(fs.readFileSync(path.join(root, "my/manifest.json"), "utf8"));
+  assert(new URL(hub.scope, new URL("my/manifest.json", base).href).href === new URL("my/index.html", base).href, "the private hub scope stays on my/index.html at " + base);
+});
 
 if (failed) { console.error(failed + " failed"); process.exit(1); }
 console.log("all install checks passed");

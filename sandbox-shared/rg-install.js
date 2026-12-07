@@ -11,12 +11,36 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  function fill(text, name) {
-    return String(text).replace(/\{name\}/g, name);
+  function fill(text, name, scope) {
+    return String(text).replace(/\{name\}/g, name).replace(/\{scope\}/g, scope);
+  }
+
+  // This file lives at <site>/sandbox-shared/rg-install.js. The directory above
+  // it is the site root, whether that root is a project subfolder or the domain root.
+  function siteScopePath() {
+    try {
+      if (typeof document === "undefined") return "";
+      var nodes = document.getElementsByTagName("script");
+      for (var i = nodes.length - 1; i >= 0; i--) {
+        var src = nodes[i].src || "";
+        if (!src) continue;
+        var path = new URL(src, "https://local.invalid/").pathname;
+        var cut = /^(.*)\/(?:sandbox-)?shared\/rg-install\.js$/.exec(path);
+        if (!cut) continue;
+        var base = cut[1] || "";
+        if (base.charAt(0) !== "/") base = "/" + base;
+        if (base.charAt(base.length - 1) !== "/") base += "/";
+        return base;
+      }
+    } catch (e) {}
+    return "";
   }
 
   function plan(state) {
     var s = state || {};
+    var scope = s.scopePath || siteScopePath() || "/";
+    if (scope.charAt(0) !== "/") scope = "/" + scope;
+    if (scope.charAt(scope.length - 1) !== "/") scope += "/";
     var he = s.lang !== "en";
     var name = s.appName || (he ? "האפליקציה" : "This app");
     if (s.installed) {
@@ -46,14 +70,14 @@
         : "{name} cannot show an install dialog here: this page is running inside an installed app (Healify Ltd.). Its scope covers the whole site, so Chrome does not offer install from the full-screen app. Open this address in Chrome itself, then tap install again." + hub;
     } else if (s.platform === "desktop") {
       text = he
-        ? "ב־Chrome במחשב: סמל ההתקנה בקצה שורת הכתובת. אם אין סמל, היליפיי בע״מ כבר מותקנת והטווח שלה (/ron-gershinsky-site/) מכסה את הדף, אז אין התקנה נפרדת ל־{name}. הסירו את היליפיי, רעננו, ולחצו כאן שוב." + hub
-        : "In Chrome on a computer: the install icon at the end of the address bar. If it is missing, Healify Ltd. is already installed and its scope (/ron-gershinsky-site/) covers this page, so there is no separate install for {name}. Remove Healify, reload, and tap here again." + hub;
+        ? "ב־Chrome במחשב: סמל ההתקנה בקצה שורת הכתובת. אם אין סמל, היליפיי בע״מ כבר מותקנת והטווח שלה ({scope}) מכסה את הדף, אז אין התקנה נפרדת ל־{name}. הסירו את היליפיי, רעננו, ולחצו כאן שוב." + hub
+        : "In Chrome on a computer: the install icon at the end of the address bar. If it is missing, Healify Ltd. is already installed and its scope ({scope}) covers this page, so there is no separate install for {name}. Remove Healify, reload, and tap here again." + hub;
     } else {
       text = he
-        ? "Chrome לא פותח התקנה ל־{name}. היליפיי בע״מ מותקנת, והטווח שלה (/ron-gershinsky-site/) כולל את הדף הזה, אז הדפדפן חושב שהאפליקציה כבר קיימת. בתפריט ⋮ „פתיחה” שייכת להיליפיי ולא מתקינה את {name}. אם החבילה הישנה נמחקה מהמסך, „פתיחה” לא עושה כלום. כדי להתקין בנפרד: הסירו את היליפיי ממסך הבית, פתחו שוב את הדף ב־Chrome ולחצו התקנה. אם „פתיחה” שותקת: Chrome ← פרטי האתר ← מחקו את נתוני האתר, ואז רעננו." + hub
-        : "Chrome is not offering to install {name}. Healify Ltd. is installed, and its scope (/ron-gershinsky-site/) includes this page, so the browser treats the app as already there. In the ⋮ menu, Open belongs to Healify and does not install {name}. If the old package was removed from the home screen, Open does nothing. To install separately: remove Healify from the home screen, open this page in Chrome again, and tap install. If Open stays silent: Chrome → site settings → clear this site’s data, then reload." + hub;
+        ? "Chrome לא פותח התקנה ל־{name}. היליפיי בע״מ מותקנת, והטווח שלה ({scope}) כולל את הדף הזה, אז הדפדפן חושב שהאפליקציה כבר קיימת. בתפריט ⋮ „פתיחה” שייכת להיליפיי ולא מתקינה את {name}. אם החבילה הישנה נמחקה מהמסך, „פתיחה” לא עושה כלום. כדי להתקין בנפרד: הסירו את היליפיי ממסך הבית, פתחו שוב את הדף ב־Chrome ולחצו התקנה. אם „פתיחה” שותקת: Chrome ← פרטי האתר ← מחקו את נתוני האתר, ואז רעננו." + hub
+        : "Chrome is not offering to install {name}. Healify Ltd. is installed, and its scope ({scope}) includes this page, so the browser treats the app as already there. In the ⋮ menu, Open belongs to Healify and does not install {name}. If the old package was removed from the home screen, Open does nothing. To install separately: remove Healify from the home screen, open this page in Chrome again, and tap install. If Open stays silent: Chrome → site settings → clear this site’s data, then reload." + hub;
     }
-    return { show: true, action: "hint", text: fill(text, name), openInBrowser: !!s.standalone };
+    return { show: true, action: "hint", text: fill(text, name, scope), openInBrowser: !!s.standalone };
   }
 
   function openHref(absUrl, state) {

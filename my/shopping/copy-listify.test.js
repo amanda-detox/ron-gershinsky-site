@@ -115,7 +115,7 @@ var ver = fs.readFileSync(path.join(__dirname, "version.js"), "utf8");
 assert(html.indexOf('id="menu-copy"') !== -1 && html.indexOf("העתק קניות לליסטיפיי") !== -1 && html.indexOf('data-menu="copy"') !== -1, "the temporary button is in the main menu");
 assert(html.indexOf("כבר הועתק") !== -1 && html.indexOf("{lists}") !== -1 && html.indexOf("{items}") !== -1, "the Hebrew messages include the already-copied line and the counts");
 assert(app.indexOf('A.set("myideas", "items"') !== -1 && app.indexOf('cache = "rg-myideas-v1:"') !== -1 && app.indexOf("APP = \"shopping\"") !== -1, "the button writes Listify's own storage and cloud row, and Purchasify's app id stays shopping");
-assert(ver.indexOf('RG_MYSHOP_CACHE = "rg-myshop-v28"') !== -1 && sw.indexOf('CACHE = "rg-myshop-v28"') !== -1 && sw.indexOf("copy-listify.js?v=1") !== -1 && sw.indexOf("app.js?v=57") !== -1, "the Purchasify cache is myshop-v28");
+assert(ver.indexOf('RG_MYSHOP_CACHE = "rg-myshop-v29"') !== -1 && sw.indexOf('CACHE = "rg-myshop-v29"') !== -1 && sw.indexOf("copy-listify.js?v=1") !== -1 && sw.indexOf("app.js?v=57") !== -1, "the Purchasify cache is myshop-v28");
 assert(html.indexOf("נחתך") === -1 && html.indexOf("לחתוך") === -1 && app.indexOf("נחתך") === -1 && app.indexOf("לחתוך") === -1, "the new Purchasify text does not use those words");
 
 if (failed) { console.error(failed + " failed"); process.exit(1); }

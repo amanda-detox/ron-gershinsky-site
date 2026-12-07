@@ -1,9 +1,9 @@
 /* Offline cache for the Journalify sandbox (my/journal-sandbox/). Scope: my/journal-sandbox/ only.
    Deletes only rg-sbx-journal- caches. The live journal cache is left alone.
    Personal data is not cached here. */
-var CACHE = "rg-sbx-journal-v2";
-var FILES = ["./", "index.html", "strings.js?v=2", "rg-sync-status.js?v=1", "rg-store.js?v=1", "bookmarks.js?v=1", "app.js?v=2", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "../common.css", "../common.js", "../care.css",
-  "../../shared/rg-account.js", "../../shared/rg-topbar.js", "../../shared/fonts/heebo.css", "../../shared/rg-site.css", "../../shared/fonts/heebo-hebrew.woff2", "../../shared/fonts/heebo-latin.woff2", "../../shared/fonts/heebo-latin-ext.woff2", "../../shared/rg-bg.js"];
+var CACHE = "rg-sbx-journal-v3";
+var FILES = ["./", "index.html", "strings.js?v=2", "rg-sync-status.js?v=1", "rg-store.js?v=1", "bookmarks.js?v=1", "app.js?v=2", "manifest.json?v=1", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "../common.css", "../common.js", "../care.css",
+  "../../shared/rg-account.js?v=1", "../../shared/rg-topbar.js?v=6", "../../shared/fonts/heebo.css", "../../shared/rg-site.css", "../../shared/fonts/heebo-hebrew.woff2", "../../shared/fonts/heebo-latin.woff2", "../../shared/fonts/heebo-latin-ext.woff2", "../../shared/rg-bg.js"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

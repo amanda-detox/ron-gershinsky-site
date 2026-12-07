@@ -2,7 +2,7 @@
  "name": "פסיכדליפיי · Psychedelify",
  "short_name": "פסיכדליפיי",
  "description": "לשימוש בריא ונכון בפסיכדליה · For healthy, responsible psychedelic use",
- "id": "/ron-gershinsky-site/psychedelify/",
+ "id": "./",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

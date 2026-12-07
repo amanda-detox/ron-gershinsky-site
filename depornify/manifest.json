@@ -2,7 +2,7 @@
  "name": "דיפורניפיי · Depornify",
  "short_name": "דיפורניפיי",
  "description": "גמילה מפורנו · Quitting porn",
- "id": "/ron-gershinsky-site/depornify/",
+ "id": "./",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

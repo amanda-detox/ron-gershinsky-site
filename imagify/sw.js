@@ -1,13 +1,13 @@
 /* Imagify (תמונותיפיי). Scope: imagify/ only.
    Deletes only this app's rg-imagify-v* caches, never the sandbox rg-imagify-sbx-* caches.
    Photos themselves are never cached here; they live in IndexedDB on the device. */
-var CACHE = "rg-imagify-v1";
+var CACHE = "rg-imagify-v2";
 var FILES = [
   "./",
   "index.html",
   "app.css",
   "app.js",
-  "manifest.json",
+  "manifest.json?v=1",
   "icons/favicon.ico",
   "icons/icon-32.png",
   "icons/icon-180.png",

@@ -28,14 +28,14 @@ assert(live.indexOf("<title>Wealthify</title>") !== -1 && live.indexOf('doc: "We
 assert(live.indexOf('id="app-home"') !== -1 && live.indexOf('id="menu-btn"') !== -1 && live.indexOf('src="icon-192.png?v=26"') !== -1, "the home button uses the app icon");
 assert(live.indexOf(".hero-home,.menubtn{width:56px;height:56px;min-width:56px;min-height:56px;box-sizing:border-box}") !== -1 && sbx.indexOf(".hero-home,.menubtn{width:56px;height:56px;min-width:56px;min-height:56px;box-sizing:border-box}") !== -1, "the home icon and the hamburger are the same 56px box");
 assert(live.indexOf("icons-preview") === -1 && live.indexOf("wealthify/icons/") === -1, "no separate icon set or preview page");
-assert(liveSw.indexOf('var CACHE = "rg-wealth-v27"') !== -1 && live.indexOf("sw.js?v=27") !== -1 && live.indexOf('cache: "rg-wealth-v27"') !== -1, "live cache is rg-wealth-v27");
+assert(liveSw.indexOf('var CACHE = "rg-wealth-v28"') !== -1 && live.indexOf("sw.js?v=28") !== -1 && live.indexOf('cache: "rg-wealth-v28"') !== -1, "live cache is rg-wealth-v28");
 assert(backupSw.indexOf('var CACHE = "rg-wealth-v22"') !== -1, "the backup keeps the previous live cache");
 assert(sbx.indexOf('ansKey: "rg-wealth-sbx-answers-v1"') !== -1 && sbx.indexOf("rg-wealth-answers-v2") === -1, "sandbox answers stay on their own key");
 assert(sbx.indexOf('data-theme-key="rg-wealth-sbx-theme"') !== -1 && sbx.indexOf("rg-wealthify-theme") === -1, "sandbox theme key stays separate");
 assert(sbx.indexOf("<title>Wealthify Sandbox</title>") !== -1, "sandbox tab title still says Sandbox");
-assert(sbxSw.indexOf('var CACHE = "rg-wealth-sbx-v7"') !== -1 && sbx.indexOf("sw.js?v=7") !== -1 && sbx.indexOf('cache: "rg-wealth-sbx-v7"') !== -1, "sandbox cache is the next sbx version");
-assert(live.indexOf('src="../shared/rg-account.js"') < live.indexOf("function onAccount") && live.indexOf("onAccount(A.user())") !== -1, "Wealthify applies an existing account session to the footer");
-assert(sbx.indexOf('src="../shared/rg-account.js"') < sbx.indexOf("function onAccount") && sbx.indexOf("onAccount(A.user())") !== -1, "the sandbox applies an existing account session the same way");
+assert(sbxSw.indexOf('var CACHE = "rg-wealth-sbx-v8"') !== -1 && sbx.indexOf("sw.js?v=8") !== -1 && sbx.indexOf('cache: "rg-wealth-sbx-v8"') !== -1, "sandbox cache is the next sbx version");
+assert(live.indexOf('src="../shared/rg-account.js?v=1"') < live.indexOf("function onAccount") && live.indexOf("onAccount(A.user())") !== -1, "Wealthify applies an existing account session to the footer");
+assert(sbx.indexOf('src="../shared/rg-account.js?v=1"') < sbx.indexOf("function onAccount") && sbx.indexOf("onAccount(A.user())") !== -1, "the sandbox applies an existing account session the same way");
 assert(live.indexOf('cloudApp: "wealthify"') !== -1 && sbx.indexOf('cloudApp: "sbxwealthify"') !== -1 && sbx.indexOf('A.set(app, "answers"') !== -1 && live.indexOf('A.set(app, "lists"') !== -1, "live and sandbox sync through their own Appwrite app ids");
 assert(live.indexOf('listsKey: "rg-wealth-lists"') !== -1 && live.indexOf('listPrefix: "rg-wealth-list-"') !== -1 && live.indexOf('id="add-list"') !== -1 && live.indexOf('"+ רשימה חדשה"') !== -1, "home can add a list stored on an rg-wealth index");
 assert(sbx.indexOf('listsKey: "rg-wealth-sbx-lists"') !== -1 && sbx.indexOf('listPrefix: "rg-wealth-sbx-list-"') !== -1 && sbx.indexOf('listsKey: "rg-wealth-lists"') === -1, "sandbox lists stay in the sandbox namespace");
@@ -57,8 +57,8 @@ assert(sbx.indexOf('wealth: "rg-wealth-sbx-list-wealth-v1"') !== -1 && sbx.index
 assert(live.indexOf("הנתונים באזור הזה נשמרים בחשבון שלך, ורק אתה יכול לראות אותם.") !== -1 && live.indexOf('בע\\"מ 2026') !== -1, "footer lock line and copyright are the new wording");
 assert(live.indexOf('id="status"') !== -1 && live.indexOf('id="lastsync"') !== -1 && live.indexOf('id="cloudat"') !== -1 && live.indexOf('id="build"') !== -1, "sync status has the four Listify lines");
 assert(live.indexOf("נחתך") === -1 && live.indexOf("לחתוך") === -1, "the page does not use those words");
-assert(liveManifest.id === "/ron-gershinsky-site/wealthify/" && liveManifest.name === "שפעלי" && liveManifest.start_url === "./", "live manifest name, id, and start_url stay");
+assert(liveManifest.id === "./" && liveManifest.name === "שפעלי" && liveManifest.start_url === "./" && liveManifest.scope === "./", "live manifest name, id, and start_url stay relative");
 var sbxManifest = JSON.parse(fs.readFileSync(path.join(root, "wealthify-sandbox/manifest.json"), "utf8"));
-assert(sbxManifest.id === "/ron-gershinsky-site/wealthify-sandbox/" && sbxManifest.start_url === "/ron-gershinsky-site/wealthify-sandbox/", "sandbox manifest id and start_url stay");
+assert(sbxManifest.id === "./" && sbxManifest.start_url === "./" && sbxManifest.scope === "./", "sandbox manifest id, start_url, and scope stay relative");
 if (fail) { console.error(fail + " failed"); process.exit(1); }
 console.log("all checks passed");

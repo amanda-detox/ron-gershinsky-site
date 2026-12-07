@@ -36,13 +36,13 @@ assert(jApp.indexOf("pubyomanli") === -1 && jApp.indexOf("rg-pub-yomanli") === -
 assert(jApp.indexOf("rg-myjournal-stat") !== -1 && jApp.indexOf('class="jhead"') !== -1, "the status sits beside היומן שלי and the fold is saved on the device");
 assert(jHtml.indexOf("<title>Journalify</title>") !== -1, "the private journal tab title is Journalify");
 assert(jHtml.indexOf('id="status"') === -1, "the private journal no longer parks the status under the page");
-assert(jHtml.indexOf("rg-sync-status.js?v=1") < jHtml.indexOf("../../shared/rg-account.js"), "the helper loads before the account script");
+assert(jHtml.indexOf("rg-sync-status.js?v=1") < jHtml.indexOf("../../shared/rg-account.js?v=1"), "the helper loads before the account script");
 assert(jHtml.indexOf("rg-store.js?v=1") !== -1 && jHtml.indexOf("../store.js") === -1, "the page uses its own store, not the shared one");
 assert(jStr.indexOf('"doc": "Journalify"') !== -1 && jStr.indexOf('"title": "יומןלי"') !== -1, "Hebrew sessions keep the tab in English and the in-page name יומןלי");
 assert(jStr.indexOf('"statusPeek": "שים לב"') !== -1, "a folded problem shows the short notice");
-assert(jSw.indexOf('CACHE = "rg-myjournal-v21"') !== -1 && jSw.indexOf("app.js?v=6") !== -1 && jSw.indexOf("strings.js?v=6") !== -1, "the private journal cache was bumped");
-assert(jHtml.indexOf("strings.js?v=6") !== -1 && jHtml.indexOf("app.js?v=6") !== -1 && jHtml.indexOf('id="build"') !== -1, "the page loads the bumped scripts and the version line");
-assert(jApp.indexOf('BUILD = "rg-myjournal-v21"') !== -1 && jApp.indexOf("BUILD.slice(3)") !== -1, "the on-screen version drops the rg- prefix");
+assert(jSw.indexOf('CACHE = "rg-myjournal-v22"') !== -1 && jSw.indexOf("app.js?v=7") !== -1 && jSw.indexOf("strings.js?v=6") !== -1, "the private journal cache was bumped");
+assert(jHtml.indexOf("strings.js?v=6") !== -1 && jHtml.indexOf("app.js?v=7") !== -1 && jHtml.indexOf('id="build"') !== -1, "the page loads the bumped scripts and the version line");
+assert(jApp.indexOf('BUILD = "rg-myjournal-v22"') !== -1 && jApp.indexOf("BUILD.slice(3)") !== -1, "the on-screen version drops the rg- prefix");
 assert(jApp.indexOf("function setTopicOrder") !== -1 && jApp.indexOf("function deleteTopic") !== -1 && jApp.indexOf("topic: null") !== -1, "reorder writes pos and deleting a topic clears it from entries");
 var delBody = jApp.slice(jApp.indexOf("function deleteTopic"), jApp.indexOf("function catAction"));
 assert(delBody.indexOf("S.del(id)") !== -1 && delBody.split("S.del").length === 2 && delBody.indexOf('S.upd(en.id, { topic: null })') !== -1, "delete removes the topic once and moves entries off it");
@@ -58,8 +58,8 @@ assert(sHtml.indexOf('doc: "Purchasify"') !== -1 && sHtml.indexOf('title: "קנ�
 assert(sHtml.indexOf('class="cathead"') !== -1 && sHtml.indexOf("</main>") < sHtml.indexOf('id="status"') && sHtml.indexOf('id="status"') < sHtml.indexOf('id="lastsync"') && sHtml.indexOf('id="lastsync"') < sHtml.indexOf('id="cloudat"'), "the full sync status sits at the bottom, after the list");
 assert(sHtml.indexOf('id="syncslot"') === -1 && sHtml.indexOf('id="sync-tog"') === -1, "the top collapse toggle is gone");
 assert(sHtml.indexOf('statusPeek: "שים לב"') !== -1, "private shopping uses the same short notice");
-assert(sHtml.indexOf("rg-sync-status.js?v=1") < sHtml.indexOf("../../shared/rg-account.js"), "the shopping helper loads before the account script");
-assert(sSw.indexOf('CACHE = "rg-myshop-v28"') !== -1 && sSw.indexOf("app.js?v=57") !== -1 && sSw.indexOf("lists.js?v=5") !== -1 && sSw.indexOf("copy-listify.js?v=1") !== -1, "the private shopping cache was bumped");
+assert(sHtml.indexOf("rg-sync-status.js?v=1") < sHtml.indexOf("../../shared/rg-account.js?v=1"), "the shopping helper loads before the account script");
+assert(sSw.indexOf('CACHE = "rg-myshop-v29"') !== -1 && sSw.indexOf("app.js?v=57") !== -1 && sSw.indexOf("lists.js?v=5") !== -1 && sSw.indexOf("copy-listify.js?v=1") !== -1, "the private shopping cache was bumped");
 assert(sApp.indexOf("לחתוך") === -1 && sHtml.indexOf("לחתוך") === -1, "shopping copy has no violent Hebrew");
 
 if (failed) { console.error(failed + " failed"); process.exit(1); }

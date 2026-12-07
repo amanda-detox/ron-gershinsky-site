@@ -1,8 +1,8 @@
 /* Offline cache for the private "Purchasify" app (my/shopping/). Scope: my/shopping/ only.
    Only the app shell is cached; personal data lives in the account (Appwrite, cross-origin, never cached here) and in localStorage. */
-var CACHE = "rg-myshop-v28";
-var FILES = ["./", "index.html", "version.js?v=8", "rg-sync-status.js?v=1", "lists.js?v=5", "copy-listify.js?v=1", "restore.js?v=1", "app.js?v=57", "manifest.json?v=22", "icon-header.png", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-192.png?v=20", "icon-maskable-512.png?v=20", "../common.css", "../common.js",
-  "../../shared/rg-account.js", "../../shared/rg-install.js?v=1", "../../shared/rg-topbar.js", "../../shared/fonts/heebo.css", "../../shared/rg-site.css", "../../shared/fonts/heebo-hebrew.woff2", "../../shared/fonts/heebo-latin.woff2", "../../shared/fonts/heebo-latin-ext.woff2", "../../shared/rg-bg.js"];
+var CACHE = "rg-myshop-v29";
+var FILES = ["./", "index.html", "version.js?v=9", "rg-sync-status.js?v=1", "lists.js?v=5", "copy-listify.js?v=1", "restore.js?v=1", "app.js?v=57", "manifest.json?v=23", "icon-header.png", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-192.png?v=20", "icon-maskable-512.png?v=20", "../common.css", "../common.js",
+  "../../shared/rg-account.js?v=1", "../../shared/rg-install.js?v=2", "../../shared/rg-topbar.js?v=6", "../../shared/fonts/heebo.css", "../../shared/rg-site.css", "../../shared/fonts/heebo-hebrew.woff2", "../../shared/fonts/heebo-latin.woff2", "../../shared/fonts/heebo-latin-ext.woff2", "../../shared/rg-bg.js"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

@@ -1,8 +1,8 @@
 /* Offline cache for the Mystify action-RPG sandbox only.
    Cache name is rg-sbx-mystify- so it stays separate from the live game in /mystify/. */
-var CACHE = "rg-sbx-mystify-v2";
-var FILES = ["./", "index.html", "game.js?v=2", "sim.js?v=2", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png",
-  "../shared/rg-topbar.js", "../shared/rg-account.js", "../shared/rg-site.css", "../shared/fonts/heebo.css",
+var CACHE = "rg-sbx-mystify-v3";
+var FILES = ["./", "index.html", "game.js?v=2", "sim.js?v=2", "manifest.json?v=1", "icon.svg", "icon-192.png", "icon-512.png",
+  "../shared/rg-topbar.js?v=6", "../shared/rg-account.js?v=1", "../shared/rg-site.css", "../shared/fonts/heebo.css",
   "../shared/fonts/heebo-hebrew.woff2", "../shared/fonts/heebo-latin.woff2", "../shared/fonts/heebo-latin-ext.woff2"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

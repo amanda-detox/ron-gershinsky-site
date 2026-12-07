@@ -52,7 +52,7 @@ var cloud = { items: { extra: { id: "extra", sec: "stress", he: "מהענן", at
 var both = M.planSync(fresh.items, cloud, SS.mergeRecords);
 assert.ok(both.items.extra && both.items["b:stress:1"], "cloud and local records are both kept");
 assert.strictEqual(both.keptLocal, true);
-assert.strictEqual(M.versionLabel("rg-sbx-balancify-v37"), "sbx-balancify-v37");
+assert.strictEqual(M.versionLabel("rg-sbx-balancify-v38"), "sbx-balancify-v38");
 assert.strictEqual(M.APP, "sbxbalancify");
 assert.strictEqual(M.KEY, "items");
 
@@ -67,11 +67,11 @@ assert.ok(app.indexOf("nbtn") === -1 && app.indexOf("M16.5 3.5") === -1, "the pe
 assert.ok(html.indexOf('id="status"') !== -1 && html.indexOf('id="hist-btn"') !== -1 && html.indexOf('id="backup-link"') !== -1, "sync, history, and backup are on the page");
 assert.ok(html.indexOf('class="histrow"') === -1, "history and backup left the footer");
 assert.ok(app.indexOf("sbxbalancify") !== -1 && read("rg-sync-status.js").indexOf('appName !== "sbxbalancify"') !== -1, "cloud app id is sbxbalancify");
-assert.ok(ver.indexOf("rg-sbx-balancify-v37") !== -1 && sw.indexOf("RG_SBX_BALANCIFY_CACHE") !== -1, "cache version is v37");
+assert.ok(ver.indexOf("rg-sbx-balancify-v38") !== -1 && sw.indexOf("RG_SBX_BALANCIFY_CACHE") !== -1, "cache version is v37");
 assert.ok(ver.indexOf("rg-sbx-balancify-v36") === -1, "the old cache name is not the current one");
 assert.ok(html.indexOf("app.js?v=20") !== -1 && sw.indexOf("app.js?v=20") !== -1, "app cache param is bumped");
 assert.ok(html.indexOf("style.css?v=20") !== -1 && sw.indexOf("style.css?v=20") !== -1, "style cache param is bumped");
-assert.ok(html.indexOf("version.js?v=9") !== -1 && sw.indexOf("version.js?v=9") !== -1, "version.js cache param is bumped");
+assert.ok(html.indexOf("version.js?v=10") !== -1 && sw.indexOf("version.js?v=10") !== -1, "version.js cache param is bumped");
 assert.ok(html.indexOf("contact.js?v=1") !== -1 && sw.indexOf("contact.js?v=1") !== -1, "contact script is cached");
 assert.ok(app.indexOf('x.mark === "ok" ? null : "ok"') !== -1, "a check toggles between chosen and empty");
 assert.ok(app.indexOf('=== "ok" ? "no"') === -1 && app.indexOf("on-no") === -1 && app.indexOf('? "✕"') === -1, "the skipped X state is not rendered");

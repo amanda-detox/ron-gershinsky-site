@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="שפעלי">
 <meta name="description" content="שפעלי · אפליקציה לשגשוג וחופש כלכלי. Wealthify, an app for prosperity and financial freedom.">
 <title>Wealthify</title>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json?v=1">
 <link rel="icon" href="icon-192.png?v=26" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png?v=26">
 <link rel="preload" href="../shared/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
@@ -594,7 +594,7 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
   <footer data-i18n="foot"></footer>
 </div>
 
-<script src="../shared/rg-account.js"></script>
+<script src="../shared/rg-account.js?v=1"></script>
 <script>
 (function () {
   "use strict";
@@ -828,7 +828,7 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
     cloudApp: "wealthify",
     lastSyncPrefix: "rg-wealth-lastsync:",
     cloudAtPrefix: "rg-wealth-cloudat:",
-    cache: "rg-wealth-v27"
+    cache: "rg-wealth-v28"
   };
   /* One object per home tile, in order. open "flow" keeps the questionnaire. open "list" is a Balancify-style list. seed is written only when that list key does not exist yet. */
   var HOME = [
@@ -2132,7 +2132,7 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
   show(view);
   updateInstall();
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
-    navigator.serviceWorker.register("sw.js?v=27", { scope: "./", updateViaCache: "none" }).then(function (reg) { if (reg.update) reg.update(); }).catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=28", { scope: "./", updateViaCache: "none" }).then(function (reg) { if (reg.update) reg.update(); }).catch(function () {});
   }
   if ($("app-home")) $("app-home").onclick = function () { goHome(); };
   if ($("menu-btn")) $("menu-btn").onclick = function (e) {
@@ -2208,6 +2208,6 @@ html.notes-off .hint,html.notes-off .sub,html.notes-off .meta,html.notes-off .di
 })();
 </script>
 <script>if (window.RGAccount) RGAccount.syncPrefs(["rg-lang"].concat(window.RGBg ? RGBg.keys : []), function (c) { return window.RGBg ? RGBg.apply(c) : false; });</script>
-<script src="../shared/rg-topbar.js?v=6" data-nohome="1" data-slot="header.top"></script>
+<script src="../shared/rg-topbar.js?v=7" data-nohome="1" data-slot="header.top"></script>
 </body>
 </html>

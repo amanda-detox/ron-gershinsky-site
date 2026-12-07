@@ -1,11 +1,11 @@
 /* Offline cache for the native Listify copy (my/ideas-native/).
-   Scope is only /ron-gershinsky-site/my/ideas-native/. It does not control
+   Scope is only this folder. It does not control
    live my/ideas/ and it does not delete that app's caches.
    Personal data is not stored here. The cache name lives in version.js. */
-importScripts("version.js?v=11");
+importScripts("version.js?v=12");
 var CACHE = RG_MYIDEAS_CACHE;
-var FILES = ["./", "index.html", "version.js?v=11", "rg-sync-status.js?v=9", "restore.js?v=2", "attachments.js?v=1", "app.js?v=66", "manifest.json?v=58", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-192.png?v=56", "icon-maskable-512.png?v=56", "../common.css", "../common.js",
-  "../../shared/rg-account.js", "../../shared/rg-install.js?v=1", "../../shared/rg-topbar.js", "../../shared/fonts/heebo.css", "../../shared/rg-site.css", "../../shared/fonts/heebo-hebrew.woff2", "../../shared/fonts/heebo-latin.woff2", "../../shared/fonts/heebo-latin-ext.woff2", "../../shared/rg-bg.js"];
+var FILES = ["./", "index.html", "version.js?v=12", "rg-sync-status.js?v=9", "restore.js?v=2", "attachments.js?v=1", "app.js?v=66", "manifest.json?v=59", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-192.png?v=56", "icon-maskable-512.png?v=56", "../common.css", "../common.js",
+  "../../shared/rg-account.js?v=1", "../../shared/rg-install.js?v=2", "../../shared/rg-topbar.js?v=6", "../../shared/fonts/heebo.css", "../../shared/rg-site.css", "../../shared/fonts/heebo-hebrew.woff2", "../../shared/fonts/heebo-latin.woff2", "../../shared/fonts/heebo-latin-ext.woff2", "../../shared/rg-bg.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });

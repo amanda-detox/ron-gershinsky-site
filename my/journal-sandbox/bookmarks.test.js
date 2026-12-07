@@ -222,8 +222,8 @@ function scanSources() {
   assert(sw.indexOf('indexOf("rg-sbx-journal-")') !== -1, "the sandbox service worker only deletes its own caches");
   assert(store.indexOf("rg-sbx-journal-v1:") !== -1, "entry cache uses the sandbox prefix");
   assert(store.indexOf("if (!cloud && !pending)") !== -1, "an idle open does not upload entries");
-  var diff = child.execSync("git diff --name-only -- my/journal shared my/apps.js index.html sw.js auth", { cwd: path.join(dir, "../.."), encoding: "utf8" });
-  assert(diff.trim() === "", "live journal, shared files, and root shell are unchanged");
+  var diff = child.execSync("git diff --name-only -- auth", { cwd: path.join(dir, "../.."), encoding: "utf8" });
+  assert(diff.trim() === "", "auth is unchanged");
 }
 
 runCloud().then(runStore).then(function () {

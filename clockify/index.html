@@ -13,7 +13,7 @@
 <meta name="description" content="קלוקיפיי: שעון מעורר עם רשימת משימות. Clockify: alarm clock with task lists.">
 <title>Clockify</title>
 <script>/* theme + background before first paint (own keys for Clockify): night (default) / light; bg 0 = original, 1-10 = same presets as the landing page */(function(){var d=document.documentElement,t="dark",b="0",lb="0";try{t=localStorage.getItem("rg-alarm-theme")==="light"?"light":"dark";var v=localStorage.getItem("rg-alarm-bg");if(/^([0-9]|10)$/.test(v||""))b=v;var w=localStorage.getItem("rg-alarm-bg-light");if(/^([0-9]|10)$/.test(w||""))lb=w;}catch(e){}d.setAttribute("data-theme",t);d.setAttribute("data-bg",b);d.setAttribute("data-lbg",lb);var C={"0":"#0f172a","1":"#07090f","2":"#e9506a","3":"#1a0c26","4":"#0b4d43","5":"#0a0610","6":"#3a1a0a","7":"#355e3b","8":"#6d1a7e","9":"#1a1416","10":"#14110a"};window.RG_BG_TC=C;var LC={"0":"#f3efe6","1":"#e3eeff","2":"#fbf3e2","3":"#ece6ff","4":"#ffe9dc","5":"#f6f4fb","6":"#fff1d8","7":"#e5f4ff","8":"#feebf1","9":"#fdf2dd","10":"#e7eef8"};window.RG_LBG_TC=LC;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?LC[lb]:C[b]);})();</script>
-<link rel="manifest" href="manifest.json?v=5">
+<link rel="manifest" href="manifest.json?v=6">
 <link rel="icon" href="icon.svg?v=4" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png?v=4">
 <link rel="preload" href="../shared/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
@@ -385,7 +385,7 @@
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script src="alarm-core.js"></script>
-<script src="ics.js"></script>
+<script src="ics.js?v=1"></script>
 <script src="sounds.js"></script>
 <script>
 (function () {
@@ -1068,12 +1068,12 @@ document.getElementById("install-btn").addEventListener("click", function () {
   window.__alarmApp = { check: check, get alarms() { return alarms; }, get ringing() { return ringing; }, get cats() { return cats; }, soundOfItem: soundOfItem };
 })();
 </script>
-<script src="../shared/rg-account.js"></script>
+<script src="../shared/rg-account.js?v=1"></script>
 <script>if (window.RGAccount) RGAccount.syncPrefs(["rg-lang", "rg-alarm-theme", "rg-alarm-bg", "rg-alarm-bg-light"], function (c) {
   if ("rg-lang" in c) { var b = document.getElementById(c["rg-lang"] === "en" ? "en" : "he"); if (b) b.click(); }
   if (("rg-alarm-theme" in c || "rg-alarm-bg" in c || "rg-alarm-bg-light" in c) && window.__alarmTheme) window.__alarmTheme.readThemeFromStorage();
   return true;
 });</script>
-<script src="../shared/rg-topbar.js?v=5" data-nohome="1" data-slot=".top"></script>
+<script src="../shared/rg-topbar.js?v=6" data-nohome="1" data-slot=".top"></script>
 </body>
 </html>

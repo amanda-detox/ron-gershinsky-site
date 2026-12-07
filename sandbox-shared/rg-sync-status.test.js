@@ -81,20 +81,20 @@ assert(sbxIdeas.indexOf('APP = "sbxmyideas"') !== -1, "ideas sandbox uses sbxmyi
 assert(sbxIdeas.indexOf('APP = "myideas"') === -1 && sbxIdeas.indexOf("rg-myideas") === -1, "ideas sandbox does not use live app id or live storage keys");
 assert(sbxIdeas.indexOf("אמנדה") === -1 && sbxIdeas.indexOf("הרגלים שלי") === -1, "ideas sandbox does not copy the personal one-time lists");
 assert(sbxIdeas.indexOf("holdBlocked") !== -1 && sbxIdeas.indexOf("confirmBlocked") !== -1, "ideas sandbox can confirm a blocked deletion");
-assert(sbxIdeasHtml.indexOf("../sandbox-shared/rg-account.js") !== -1 && sbxIdeasHtml.indexOf("../sandbox-shared/rg-sync-status.js") !== -1, "ideas sandbox loads the sandbox account and status helper");
-assert(sbxIdeasHtml.indexOf("../../shared/rg-account.js") === -1 && sbxIdeasHtml.indexOf("../shared/rg-account.js") === -1, "ideas sandbox does not load the live account script");
+assert(sbxIdeasHtml.indexOf("../sandbox-shared/rg-account.js?v=4") !== -1 && sbxIdeasHtml.indexOf("../sandbox-shared/rg-sync-status.js") !== -1, "ideas sandbox loads the sandbox account and status helper");
+assert(sbxIdeasHtml.indexOf("../../shared/rg-account.js?v=1") === -1 && sbxIdeasHtml.indexOf("../shared/rg-account.js?v=1") === -1, "ideas sandbox does not load the live account script");
 assert(sbxIdeasSw.indexOf('indexOf("rg-sbx-ideas-")') !== -1 && sbxIdeasSw.indexOf("rg-myideas-") === -1, "ideas sandbox cache cannot delete the live ideas cache");
 
 var sbxBuy = fs.readFileSync(path.join(root, "purchasify-sandbox/app.js"), "utf8");
 var sbxBuyHtml = fs.readFileSync(path.join(root, "purchasify-sandbox/index.html"), "utf8");
 assert(sbxBuy.indexOf('APP = "sbxpurchasify"') !== -1 && sbxBuy.indexOf("rg-pub-purchasify") === -1, "purchasify sandbox has its own app id and keys");
-assert(sbxBuyHtml.indexOf("../sandbox-shared/rg-account.js") !== -1, "purchasify sandbox loads the sandbox account");
+assert(sbxBuyHtml.indexOf("../sandbox-shared/rg-account.js?v=4") !== -1, "purchasify sandbox loads the sandbox account");
 assert(sbxBuy.indexOf("importAsk") !== -1, "purchasify sandbox offers a guest import instead of copying automatically");
 
 var yHtml = fs.readFileSync(path.join(root, "yomanli-sandbox/index.html"), "utf8");
 var yApp = fs.readFileSync(path.join(root, "yomanli-sandbox/app.js"), "utf8");
 assert(yHtml.indexOf("../sandbox-shared/rg-public-store.js") !== -1 && yHtml.indexOf("../shared/rg-public-store.js") === -1, "yomanli sandbox loads the sandbox store");
-assert(yHtml.indexOf("../sandbox-shared/rg-account.js") !== -1, "yomanli sandbox loads the sandbox account");
+assert(yHtml.indexOf("../sandbox-shared/rg-account.js?v=4") !== -1, "yomanli sandbox loads the sandbox account");
 assert(yApp.indexOf('RGStore("sbxyomanli"') !== -1 && yApp.indexOf("confirmBulk") !== -1, "yomanli sandbox can confirm a blocked store write");
 
 var home = fs.readFileSync(path.join(root, "index.html"), "utf8");

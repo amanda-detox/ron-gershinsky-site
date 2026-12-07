@@ -87,7 +87,9 @@
       var title = titleOf(a) || "Clockify";
       var hhmm = pad(p.h) + pad(p.m);
       events.push("BEGIN:VEVENT");
-      events.push("UID:clockify-sbx-" + safeId(a.id || ("n" + i)) + "-" + hhmm + "@amanda-detox.github.io");
+      var uidHost = "localhost";
+      try { if (typeof location !== "undefined" && location.hostname) uidHost = location.hostname; } catch (e) {}
+      events.push("UID:clockify-sbx-" + safeId(a.id || ("n" + i)) + "-" + hhmm + "@" + uidHost);
       events.push("DTSTAMP:" + stamp);
       events.push("DTSTART;TZID=" + TZID + ":" + day + "T" + hhmm + "00");
       events.push("DURATION:PT5M");

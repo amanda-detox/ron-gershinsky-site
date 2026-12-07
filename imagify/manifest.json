@@ -1,10 +1,10 @@
 {
-  "id": "/ron-gershinsky-site/imagify/",
+  "id": "./",
   "name": "Imagify · תמונותיפיי",
   "short_name": "תמונותיפיי",
   "description": "תמונותיפיי · Imagify. האלבום נשמר במכשיר הזה בלבד.",
-  "start_url": "/ron-gershinsky-site/imagify/",
-  "scope": "/ron-gershinsky-site/imagify/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0a1a3f",

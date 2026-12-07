@@ -14,7 +14,7 @@
 <meta name="description" content="היליפיי · אפליקציה להבנה כוללת של מצבך והצעת פתרונות בהתאם, אל עבר בריאות מלאה, כושר ושגשוג. Healify: An app for a complete understanding of your condition and matching solutions, toward full health, fitness and flourishing.">
 <script>/* theme before first paint: dark (default) / light */(function(){var t="dark";try{t=localStorage.getItem("rg-sbx-healify-theme")==="light"?"light":"dark";}catch(e){}document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#e5ae34":"#0b2a6b");})();</script>
 <title>Healify</title>
-<link rel="manifest" href="manifest.json?v=3">
+<link rel="manifest" href="manifest.json?v=4">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preload" href="../shared/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
@@ -442,7 +442,7 @@ footer{text-align:center;font-size:12.5px;color:var(--dim);margin-top:22px}
   <footer class="rg-copy" style="margin-top:4px"><span lang="he" dir="rtl">© כל הזכויות שמורות לחברת היליפיי בע"מ 2026</span><span lang="en" dir="ltr">© 2026 Healify Ltd. All rights reserved.</span></footer>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="../shared/rg-account.js"></script>
+<script src="../shared/rg-account.js?v=1"></script>
 <script src="rg-isolate.js"></script>
 <script src="../shared/rg-public-store.js"></script>
 <script src="content.js"></script>
@@ -471,7 +471,7 @@ footer{text-align:center;font-size:12.5px;color:var(--dim);margin-top:22px}
   label();
 })();</script>
 <script>if (window.RGAccount) RGAccount.syncPrefs(["rg-lang", "rg-sbx-healify-theme"].concat(window.RGBg ? RGBg.keys : []), function (c) { return window.RGBg ? RGBg.apply(c) : false; });</script>
-<script src="../shared/rg-topbar.js?v=5" data-nohome="1" data-slot="header.top"></script>
+<script src="../shared/rg-topbar.js?v=6" data-nohome="1" data-slot="header.top"></script>
 <script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){});});</script>
 
 <!-- rg-install v3: button only when the browser offers a real install prompt -->

@@ -5,6 +5,9 @@
    under whatever base URL the workflow is pointed at.
    Dated backup folders are left out on purpose. */
 
+/* Default is the site as it is published today. After the account and repo rename,
+   the same pages are served at https://healifyclub.github.io/ . Set BASE_URL to
+   either address (keep the trailing slash) to run these checks there. */
 const LIVE_SITE = "https://amanda-detox.github.io/ron-gershinsky-site/";
 
 /** Sandboxes Ashley asked for first. Each one must show a sandbox label. */

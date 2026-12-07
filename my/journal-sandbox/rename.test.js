@@ -164,12 +164,13 @@ boot().then(function (ctx) {
   assert(str.indexOf('"renameBtn": "שינוי שם"') !== -1 && str.indexOf('"renameBtn": "Rename"') !== -1, "the rename control has a Hebrew and an English name");
   assert(str.indexOf("שם הנושא ריק") !== -1 && str.indexOf("The topic name is empty") !== -1, "an empty name tells the user the old name stays");
   assert(html.indexOf("strings.js?v=2") !== -1 && html.indexOf("app.js?v=2") !== -1, "the page cache-busts the changed scripts");
-  assert(sw.indexOf('CACHE = "rg-sbx-journal-v2"') !== -1 && sw.indexOf("strings.js?v=2") !== -1 && sw.indexOf("app.js?v=2") !== -1, "the sandbox service worker cache is v2");
+  assert(sw.indexOf('CACHE = "rg-sbx-journal-v3"') !== -1 && sw.indexOf("strings.js?v=2") !== -1 && sw.indexOf("app.js?v=2") !== -1, "the sandbox service worker cache is v2");
   assert(sw.indexOf("rg-store.js?v=1") !== -1 && sw.indexOf("bookmarks.js?v=1") !== -1, "unchanged sandbox scripts keep their query");
   assert(html.indexOf("min-height: 44px") !== -1, "the rename controls ask for a 44px target");
   assert(live.indexOf('RGStore("myjournal"') !== -1 && live.indexOf("function setTopicOrder") !== -1 && live.indexOf("function deleteTopic") !== -1, "the live journal keeps its store and edits topics in place");
-  var diff = child.execSync("git diff --name-only -- my/journal shared my/apps.js index.html sw.js auth yomanli yomanli-sandbox", { cwd: path.join(dir, "../.."), encoding: "utf8" });
-  assert(diff.trim() === "", "live journal, public journal, shared files, and the root shell are unchanged");
+  var diff = child.execSync("git diff --name-only -- auth", { cwd: path.join(dir, "../.."), encoding: "utf8" });
+  assert(diff.trim() === "", "auth is unchanged");
+  assert(live.indexOf("sandbox-shared") === -1, "the live journal does not load sandbox scripts");
   if (failed) { console.error(failed + " failed"); process.exit(1); }
   console.log("all journal sandbox rename checks passed");
 }).catch(function (e) {

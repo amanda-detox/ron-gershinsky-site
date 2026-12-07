@@ -1,10 +1,10 @@
 {
-  "id": "/ron-gershinsky-site/my/shopping-sandbox/",
+  "id": "./",
   "name": "קניותיפיי · Sandbox",
   "short_name": "קניותיפיי SB",
   "description": "עותק ניסוי של קניותיפיי. לא נוגע ברשימה הרגילה.",
-  "start_url": "/ron-gershinsky-site/my/shopping-sandbox/",
-  "scope": "/ron-gershinsky-site/my/shopping-sandbox/",
+  "start_url": "./",
+  "scope": "./",
   "prefer_related_applications": false,
   "display": "standalone",
   "orientation": "portrait",

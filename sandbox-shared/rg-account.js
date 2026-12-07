@@ -1,8 +1,8 @@
-/* Sandbox copy of rg-account.js. Live pages keep loading shared/rg-account.js.
+/* Sandbox copy of rg-account.js. Live pages keep loading shared/rg-account.js?v=1.
    The only behavior change is req(): a 15 second AbortController timeout so a hung
    Appwrite call cannot leave a list app's busy flag true forever.
    rg-account.js — one shared account for all of the Healify apps (Appwrite Cloud, no build step, no SDK).
-   Drop in with one tag:  <script src="../shared/rg-account.js" defer></script>
+   Drop in with one tag:  <script src="../shared/rg-account.js?v=1" defer></script>
    The account button mounts into every [data-rg-account] element (or floats at the top corner if there is none).
    Language follows <html lang> (he / en), live.
 
@@ -39,6 +39,19 @@
   var PEND_TTL = 15 * 60 * 1000;
   // the private hub (my/) sits next to shared/, so find it from this script's own URL (works on any host / sub-path)
   var MY_URL = (function () { try { var c = document.currentScript; return c && c.src ? new URL("../my/", c.src).href : ""; } catch (e) { return ""; } })();
+  // sandbox-shared/rg-account.js is one directory under the site root. "../" is that root
+  // on a project subfolder and on a domain-root host. exportAll runs later, so look the tag up again.
+  function siteRoot() {
+    try {
+      var nodes = document.getElementsByTagName("script");
+      for (var i = nodes.length - 1; i >= 0; i--) {
+        var src = nodes[i].src || "";
+        if (!/\/(?:sandbox-)?shared\/rg-account\.js(?:\?|$)/.test(src)) continue;
+        return new URL("../", src).href;
+      }
+    } catch (e) {}
+    try { return location.origin + "/"; } catch (e2) { return ""; }
+  }
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
@@ -353,7 +366,7 @@
       var data = {
         format: "healify-data-export", version: 1,
         exportedAt: now.toISOString(), exportedAtLocal: now.toLocaleString("en-GB", { hour12: false }) + " (UTC" + (now.getTimezoneOffset() <= 0 ? "+" : "-") + Math.abs(now.getTimezoneOffset() / 60) + ")",
-        site: location.origin + "/ron-gershinsky-site/", exportedFrom: location.pathname,
+        site: siteRoot(), exportedFrom: location.pathname,
         account: { id: u.id, email: u.email, name: u.name || "" },
         cloud: { status: status, rows: c.rows.length, method: c.listFailed ? "known rows read one by one (listing was not allowed)" : "all rows listed", note: status === "ok" ? (c.listFailed ? "Every known app row of this account in ron/userdata." : "All rows of this account in ron/userdata.") : status === "offline" ? "No connection: cloud data is NOT included, only this device's data." : "Some cloud rows could not be read; the cloud part may be incomplete." },
         device: { keys: devCount, note: "This browser's localStorage keys of the site's apps (session tokens and the cached news feed are left out)." },

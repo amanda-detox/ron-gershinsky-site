@@ -1,8 +1,8 @@
 /* Offline cache for the private "Rehabify" app (my/rehabify/). Scope: my/rehabify/ only.
    Only the app shell is cached; personal data lives in the account (Appwrite, cross-origin, never cached here) and in localStorage. */
-var CACHE = "rg-pub-rehabify-v2";
-var FILES = ["./", "index.html", "help.html", "app.js?v=18", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "../my/common.css", "../my/common.js", "../my/care.css", "../my/help-now.js", "../shared/rg-public-store.js?v=2",
-  "../shared/rg-isolate.js", "../shared/rg-public.css", "../shared/rg-account.js", "../shared/rg-topbar.js", "../shared/fonts/heebo.css", "../shared/rg-site.css", "../shared/fonts/heebo-hebrew.woff2", "../shared/fonts/heebo-latin.woff2", "../shared/fonts/heebo-latin-ext.woff2", "../shared/rg-bg.js"];
+var CACHE = "rg-pub-rehabify-v3";
+var FILES = ["./", "index.html", "help.html", "app.js?v=18", "manifest.json?v=1", "icon.svg", "icon-192.png", "icon-512.png", "../my/common.css", "../my/common.js", "../my/care.css", "../my/help-now.js", "../shared/rg-public-store.js?v=2",
+  "../shared/rg-isolate.js", "../shared/rg-public.css", "../shared/rg-account.js?v=1", "../shared/rg-topbar.js?v=6", "../shared/fonts/heebo.css", "../shared/rg-site.css", "../shared/fonts/heebo-hebrew.woff2", "../shared/fonts/heebo-latin.woff2", "../shared/fonts/heebo-latin-ext.woff2", "../shared/rg-bg.js"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

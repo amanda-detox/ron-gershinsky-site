@@ -2,7 +2,7 @@
   "name": "לייטיפיי · Lightify",
   "short_name": "לייטיפיי",
   "description": "משחק אור בתלת־ממד · A 3D game of light",
-  "id": "/ron-gershinsky-site/game/",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

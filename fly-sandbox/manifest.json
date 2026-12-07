@@ -2,7 +2,7 @@
   "name": "פלייפיי · Flyify Sandbox",
   "short_name": "Sandbox",
   "description": "Sandbox copy of Flyify. Not the live game.",
-  "id": "/ron-gershinsky-site/fly-sandbox/",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
