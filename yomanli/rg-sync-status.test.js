@@ -139,7 +139,7 @@ assert(yStrings.indexOf('"doc": "Journalify"') !== -1 && yStrings.indexOf('"titl
 assert(yStrings.indexOf("syncErrorTimeout") !== -1 && yStrings.indexOf("syncErrorAuth") !== -1, "Journalify has named sync errors in both places");
 assert(yApp.indexOf("rg-pub-yomanli-stat") !== -1 && yApp.indexOf('class="jhead"') !== -1 && yApp.indexOf('data-a="stat"') !== -1, "Journalify status sits beside היומן שלי and can fold");
 assert(yStrings.indexOf('"statusPeek": "שים לב"') !== -1, "a folded problem keeps a short notice");
-assert(ySw.indexOf('CACHE = "rg-pub-yomanli-v7"') !== -1, "Journalify service worker cache was bumped");
+assert(ySw.indexOf('CACHE = "rg-pub-yomanli-v8"') !== -1, "Journalify service worker cache was bumped");
 assert(ySw.indexOf("rg-sync-status.js?v=1") !== -1 && ySw.indexOf("rg-store.js?v=1") !== -1 && ySw.indexOf("app.js?v=5") !== -1, "the Journalify service worker precaches the new scripts");
 assert(yApp.indexOf("לחתוך") === -1 && yStrings.indexOf("לחתוך") === -1, "Journalify copy has no violent Hebrew");
 
